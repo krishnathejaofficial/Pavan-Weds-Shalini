@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #2b0610;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, sans-serif;
+    background-color: #2b0610;
+    color: #fbf5ec;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Luxury Champagne Gold Foil Gradient Text */
+.gold-foil {
+  background: linear-gradient(135deg, #fff2c2 0%, #e6c26e 32%, #c99a3b 52%, #f8e8b0 74%, #b58429 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle velvet radial texture */
+.velvet-surface {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(157, 52, 78, 0.28), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(212, 175, 90, 0.08), transparent 50%),
+    linear-gradient(180deg, #3b0a17 0%, #2b0610 55%, #1d030a 100%);
+}
+
+/* Animated shimmer sweep on luxury CTA buttons */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 245, 205, 0.28) 50%, transparent 75%);
+  animation: shimmer 4.5s infinite;
+}
+@keyframes shimmer {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(120%); }
+}
+
+/* Hide scrollbars cleanly for horizontal snap galleries */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,155 +1,27 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6dcd8">
-<title>Pavan Krishna &amp; Shalini | Wedding Invitation</title>
-<meta name="description" content="You are warmly invited to the wedding of Pavan Krishna Reddy &amp; Shalini Reddy — 26 February 2027, K.V.C Mahal, Madharapakkam.">
-<meta property="og:title" content="Pavan Krishna &amp; Shalini — Wedding Invitation">
-<meta property="og:description" content="Join us on 26 February 2027 at K.V.C Mahal, Madharapakkam.">
-<meta property="og:image" content="/assets/photos/p1.jpg">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Serif+Tamil:wght@400;600&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body class="lock">
-
-<!-- shared gold gradient + Ganesh ji emblem -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/><stop offset=".5" stop-color="#c9a24b"/><stop offset="1" stop-color="#8f6a1f"/></linearGradient></defs>
- <symbol id="ganesh" viewBox="0 0 100 100" stroke="#5a1424" stroke-width="1.1" stroke-linejoin="round">
-  <circle cx="50" cy="50" r="47" fill="none" stroke="url(#gg)" stroke-width="2"/>
-  <path d="M20 98 Q28 76 50 74 Q72 76 80 98Z" fill="url(#gg)"/>
-  <ellipse cx="25" cy="48" rx="14" ry="21" transform="rotate(14 25 48)" fill="url(#gg)"/><ellipse cx="75" cy="48" rx="14" ry="21" transform="rotate(-14 75 48)" fill="url(#gg)"/>
-  <path d="M35 31 L39 15 L50 8 L61 15 L65 31Z" fill="url(#gg)"/><circle cx="50" cy="19" r="3" fill="#b3162f"/>
-  <ellipse cx="50" cy="47" rx="17" ry="20" fill="url(#gg)"/>
-  <path d="M50 24 v10" stroke="#b3162f" stroke-width="2" fill="none"/>
-  <ellipse cx="43" cy="43" rx="2" ry="1.4" fill="#5a1424"/><ellipse cx="57" cy="43" rx="2" ry="1.4" fill="#5a1424"/>
-  <path d="M47 50 Q42 72 51 78 Q62 82 61 70" fill="none" stroke="#5a1424" stroke-width="8.5" stroke-linecap="round"/>
-  <path d="M47 50 Q42 72 51 78 Q62 82 61 70" fill="none" stroke="url(#gg)" stroke-width="6.5" stroke-linecap="round"/>
-  <path d="M58 56 Q66 62 62 70" fill="none" stroke="#fff8e4" stroke-width="2.4" stroke-linecap="round"/>
- </symbol>
-</svg>
-
-<!-- ============ 1. OPENING ============ -->
-<div id="intro">
-  <div class="rl rl-back" id="rBack"></div>
-  <div class="loader" id="loader"><div class="ring"></div><p data-i="loading">Preparing your invitation…</p><b id="pct">0%</b></div>
-  <div class="scene" id="scene" hidden>
-    <div class="book" id="book" role="button" tabindex="0" aria-label="Open invitation">
-      <div class="inside">
-        <svg class="gan"><use href="#ganesh"/></svg>
-        <p class="ser">శ్రీ గణేశాయ నమః</p>
-      </div>
-      <div class="cover">
-        <div class="face front"><i class="bd"></i><i class="bd2"></i><svg class="gan"><use href="#ganesh"/></svg><p class="ser mono">P <em>&amp;</em> S</p></div>
-        <div class="face back"></div>
-      </div>
-    </div>
-    <p class="hint"><span data-i="tap">Tap the book to open</span></p>
-    <p class="guest" id="guest"></p>
-  </div>
-  <div class="rl rl-front" id="rFront"></div>
-</div>
-
-<!-- fixed decorations -->
-<div class="fx" id="fx"></div>
-<div class="mg" id="mg"></div>
-<canvas id="pc"></canvas>
-
-<div class="ctl" id="ctl" hidden>
-  <button id="mus" class="rb" aria-label="Music"><span class="eq"><i></i><i></i><i></i></span></button>
-  <div class="lang"><button id="lbtn" class="rb" aria-label="Language">A/అ</button><ul id="lmenu"></ul></div>
-</div>
-<div class="toast" id="toast"></div>
-
-<main id="main">
-<!-- ============ 2. FIRST PAGE ============ -->
-<section class="sec hero" id="hero">
-  <div class="arch"><div class="ph"><img id="hImg" alt=""></div><div class="veil"></div></div>
-  <div class="hc">
-    <svg class="med"><use href="#ganesh"/></svg>
-    <p class="tw" id="h1" data-i="together"></p>
-    <h1 class="nm" id="gN"></h1>
-    <p class="by" id="h2"><span data-i="son"></span> <b data-i="gpar"></b></p>
-    <p class="amp" id="h3">&amp;</p>
-    <h1 class="nm" id="bN"></h1>
-    <p class="by" id="h4"><span data-i="dau"></span> <b data-i="bpar"></b></p>
-    <p class="inv" id="h5" data-i="invite"></p>
-    <div class="arr" id="h6"><i></i><i></i></div>
-  </div>
-</section>
-
-<!-- ============ 3. SAVE THE DATE ============ -->
-<section class="sec std" id="std">
-  <h2 class="ttl rv" data-i="std"></h2>
-  <div class="scr" id="scr">
-    <div class="rod"><b></b><span></span><b></b></div>
-    <div class="paper" id="paper">
-      <img class="pc a" data-rose="pink"><img class="pc b" data-rose="red"><img class="pc c" data-rose="red"><img class="pc d" data-rose="pink">
-      <div class="pin"><svg class="gs"><use href="#ganesh"/></svg>
-        <p class="wd" id="sWd"></p><p class="bigd" id="sDay">26</p><p class="mo" id="sMo"></p>
-        <p class="tm"><span data-i="muh"></span> <span id="sTm"></span></p><p class="vn">K.V.C Mahal · Madharapakkam</p></div>
-    </div>
-    <div class="roll" id="roll"><div class="cyl"></div>
-      <div class="tas" id="tas"><i class="cord"></i><i class="knot"></i><i class="fringe"></i></div>
-      <div class="hand" id="hand"></div><p class="pullt" id="pullt" data-i="pull"></p>
-    </div>
-  </div>
-  <div class="cd rv" id="cd"><span><b id="cD">0</b> <i data-i="days"></i></span><u>·</u><span><b id="cH">0</b> <i data-i="hrs"></i></span><u>·</u><span><b id="cM">0</b> <i data-i="min"></i></span><u>·</u><span><b id="cS">0</b> <i data-i="sec"></i></span></div>
-  <button class="btn rv" id="calBtn" data-i="cal"></button>
-</section>
-
-<!-- ============ 4. FESTIVITIES ============ -->
-<section class="sec fest" id="fest">
-  <h2 class="ttl rv" data-i="fest"></h2>
-  <div class="cr" id="crF"></div><div class="dots" id="dF"></div>
-</section>
-
-<!-- ============ 5. OUR STORY ============ -->
-<section class="sec story" id="story">
-  <h2 class="ttl rv" data-i="story"></h2>
-  <div class="cr photo" id="crS"></div><div class="dots" id="dS"></div>
-</section>
-
-<!-- ============ 6. RECEPTION ============ -->
-<section class="sec rcpS" id="rcpS">
-  <div class="rcp rv">
-    <img class="bl l" data-rose="red"><img class="bl r" data-rose="pink">
-    <i class="gb"></i><div class="spk" id="spk"></div>
-    <h2 data-i="rcp"></h2><p class="rd" id="rDate"></p><p class="rt" id="rTime"></p><p class="rp">Madharapakkam</p><p class="rl2" data-i="rcpl"></p>
-  </div>
-</section>
-
-<!-- ============ 7. LOCATION ============ -->
-<section class="sec loc" id="loc">
-  <h2 class="ttl rv" data-i="loc"></h2>
-  <a class="map rv" id="mapA" target="_blank" rel="noopener" aria-label="Open in Google Maps">
-    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
-      <rect width="320" height="200" fill="#efe4cf"/>
-      <rect x="14" y="14" width="90" height="60" rx="10" fill="#dfe6c8"/><rect x="200" y="120" width="100" height="64" rx="10" fill="#dfe6c8"/><rect x="120" y="130" width="60" height="50" rx="8" fill="#f6efe0"/>
-      <path d="M0 120 C60 140 100 90 170 110 S280 150 320 130" fill="none" stroke="#b9d3de" stroke-width="16" opacity=".8"/>
-      <path d="M0 60 H320 M90 0 V200 M230 0 V200 M0 150 H320" stroke="#fffaf0" stroke-width="9"/>
-      <path class="route" d="M34 172 C 80 168, 90 112, 150 104 S 236 90, 262 50" fill="none" stroke="#6e1f2f" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 8"/>
-      <circle cx="34" cy="172" r="6" fill="#fff" stroke="#6e1f2f" stroke-width="3"/>
-      <g class="pinG"><ellipse cx="262" cy="54" rx="9" ry="3" fill="rgba(0,0,0,.2)"/><path d="M262 50 C246 30 250 10 262 10 C274 10 278 30 262 50Z" fill="#b3162f" stroke="#5e0b1c" stroke-width="1.5"/><circle cx="262" cy="24" r="5" fill="#fff"/></g>
-    </svg>
-  </a>
-  <p class="addr rv" id="addr"></p>
-  <div class="btns rv"><a class="btn" id="dirBtn" target="_blank" rel="noopener" data-i="dir"></a><button class="btn ghost" id="cpBtn" data-i="copy"></button></div>
-</section>
-
-<!-- ============ 8. CLOSING ============ -->
-<section class="sec end" id="end">
-  <svg class="gE rv"><use href="#ganesh"/></svg>
-  <h2 class="cl rv" data-i="close"></h2>
-  <p class="lv rv" data-i="love"></p>
-  <div class="btns rv"><a class="btn" id="rsvpBtn" target="_blank" rel="noopener" data-i="rsvp" hidden></a><button class="btn ghost" id="shBtn" data-i="share"></button></div>
-</section>
-</main>
-
-<script src="js/config.js"></script><script src="js/i18n.js"></script><script src="js/art.js"></script><script src="js/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2B0610" />
+    <title>Pavan Krishna &amp; Shalini | Royal Wedding Invitation</title>
+    <meta
+      name="description"
+      content="You are cordially invited to celebrate the wedding of Gaddam Pavan Krishna Reddy &amp; Bandaru Shalini Reddy — 26 February 2027 at K.V.C Mahal, Madharapakkam."
+    />
+    <meta property="og:title" content="Pavan Krishna &amp; Shalini — Wedding Invitation" />
+    <meta property="og:description" content="Join us on 25–26 February 2027 at K.V.C Mahal, Madharapakkam." />
+    <meta property="og:image" content="/assets/photos/p1.jpg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Serif+Tamil:wght@400;600&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#2B0610] text-[#FBF5EC] antialiased selection:bg-[#D4AF5A]/30 selection:text-[#F7E7B7]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
