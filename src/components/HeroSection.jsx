@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, MapPin, Calendar } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
-import { GoldDivider } from './RoyalOrnament';
 import { SacredMandala3D, TempleToranStrip } from './HinduSymbols';
 import Tilt3DCard from './Tilt3DCard';
+
+const pad = (n) => String(n).padStart(2, '0');
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 18, filter: 'blur(5px)' },
@@ -11,49 +13,69 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] },
 });
 
+/**
+ * First Screen right after opening the Golden Temple Doors:
+ * Couple Photo in ornate Hindu arch + Couple Names + Days Countdown to Marriage.
+ */
 export default function HeroSection({ t, unveiled }) {
+  const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
+
+  useEffect(() => {
+    const update = () => {
+      const diff = Math.max(0, Math.floor((new Date(WEDDING_CONFIG.start) - Date.now()) / 1000));
+      setTimeLeft({
+        d: Math.floor(diff / 86400),
+        h: Math.floor((diff % 86400) / 3600),
+        m: Math.floor((diff % 3600) / 60),
+        s: diff % 60,
+      });
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-5 pb-10 pt-24 text-center"
+      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-5 pb-8 pt-24 text-center"
     >
-      {/* Subtle translucent atmospheric scrim keeping Hero text crisp */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-theme-outer/75 via-theme-deep/70 to-transparent" />
+      {/* Translucent scrim letting 3D WebGL lanterns & temple parallax glow softly */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-theme-outer/75 via-theme-deep/65 to-transparent" />
 
-      {/* Real Jasmine, Marigold & Rose Toran Garland at Top */}
+      {/* Hanging Jasmine, Marigold & Rose Toran */}
       <TempleToranStrip />
 
-      {/* Mobile-First Vertical Editorial Stack */}
       <div className="relative z-10 flex w-full flex-col items-center">
-        {/* Ganesha Crest Badge */}
+        {/* Sacred Ganesha Blessing Pill */}
         <motion.div
-          {...(unveiled ? fadeUp(0.1) : {})}
-          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D4AF5A]/45 bg-theme-card/90 px-3.5 py-1.5 shadow-lg backdrop-blur-sm"
+          {...(unveiled ? fadeUp(0.08) : {})}
+          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D4AF5A]/50 bg-theme-card/90 px-3.5 py-1.5 shadow-lg backdrop-blur-sm"
         >
           <img
             src={WEDDING_CONFIG.images.royalCrest}
             alt=""
-            className="h-5 w-5 rounded-full border border-[#D4AF5A]/70 object-cover"
+            className="h-5 w-5 rounded-full border border-[#D4AF5A]/75 object-cover"
           />
           <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#EBD399]">
             {t.blessing}
           </span>
         </motion.div>
 
-        {/* 3D Portrait Arch Frame */}
+        {/* Hindu Temple-Arch Couple Portrait */}
         <motion.div
           initial={{ opacity: 0, scale: 0.93, rotateX: 8 }}
           animate={unveiled ? { opacity: 1, scale: 1, rotateX: 0 } : {}}
-          transition={{ duration: 0.95, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mb-6 w-full max-w-[300px]"
+          transition={{ duration: 0.95, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mb-5 w-full max-w-[305px]"
         >
           <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
-            <SacredMandala3D size={330} className="opacity-45" />
+            <SacredMandala3D size={345} className="opacity-45" />
           </div>
 
-          <Tilt3DCard maxTilt={7} className="rounded-t-[160px] rounded-b-3xl">
-            <div className="relative overflow-hidden rounded-t-[160px] rounded-b-3xl border-2 border-[#D4AF5A]/75 bg-theme-deep p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.7)]">
-              <div className="relative aspect-[5/4] overflow-hidden rounded-t-[152px] rounded-b-2xl border border-[#D4AF5A]/35">
+          <Tilt3DCard maxTilt={7} className="rounded-t-[165px] rounded-b-3xl">
+            <div className="relative overflow-hidden rounded-t-[165px] rounded-b-3xl border-2 border-[#D4AF5A]/80 bg-theme-deep p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.72)]">
+              <div className="relative aspect-[5/4] overflow-hidden rounded-t-[156px] rounded-b-2xl border border-[#D4AF5A]/35">
                 <motion.img
                   src={WEDDING_CONFIG.heroPhoto}
                   alt="Pavan Krishna & Shalini"
@@ -63,64 +85,51 @@ export default function HeroSection({ t, unveiled }) {
                   className="h-full w-full object-cover object-[48%_22%]"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-theme-outer/75 via-transparent to-transparent" />
-                <div className="pointer-events-none absolute bottom-2.5 left-0 right-0 flex justify-center px-2">
-                  <span className="whitespace-nowrap rounded-full border border-[#D4AF5A]/55 bg-theme-surface/90 px-3.5 py-1 font-serif text-xs tracking-[0.14em] text-[#F7E7B7] backdrop-blur-sm">
-                    Pavan &amp; Shalini
-                  </span>
-                </div>
               </div>
             </div>
           </Tilt3DCard>
         </motion.div>
 
-        {/* Family & Couple Typography */}
-        <motion.p
-          {...(unveiled ? fadeUp(0.24) : {})}
-          className="text-[11px] uppercase tracking-[0.22em] text-[#EBD399]/85"
-        >
-          {t.together}
-        </motion.p>
-
-        <motion.div {...(unveiled ? fadeUp(0.35) : {})} className="mt-2.5">
-          <h1 className="gold-foil font-serif text-[clamp(1.65rem,6.8vw,2.15rem)] font-semibold leading-tight tracking-wide">
-            {t.gname}
+        {/* Couple Names Only (Clean, Royal & Uncluttered) */}
+        <motion.div {...(unveiled ? fadeUp(0.28) : {})} className="w-full">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#D4AF5A]">
+            {t.heroEyebrow || 'Subha Vivaha Mahotsavam'}
+          </p>
+          <h1 className="gold-foil mt-1.5 font-serif text-[clamp(2rem,8vw,2.65rem)] font-semibold leading-tight tracking-wide">
+            {t.gshort} <span className="italic font-normal">&amp;</span> {t.bshort}
           </h1>
-          <p className="mt-1 text-xs text-[#FBF7EE]/90">
-            <span className="uppercase tracking-wider text-[#EBD399]">{t.son} </span>
-            <span className="font-serif text-sm italic text-[#FFF3CA]">{t.gpar}</span>
-          </p>
         </motion.div>
 
+        {/* Live Marriage Countdown right on First Screen */}
         <motion.div
-          {...(unveiled ? fadeUp(0.45) : {})}
-          className="my-2 flex w-40 items-center justify-center gap-3"
+          {...(unveiled ? fadeUp(0.42) : {})}
+          className="mt-4 w-full max-w-[330px]"
         >
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF5A]/70" />
-          <span className="font-serif text-2xl italic text-[#F5DFA0]">&amp;</span>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF5A]/70" />
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { val: timeLeft.d, label: t.days },
+              { val: pad(timeLeft.h), label: t.hrs },
+              { val: pad(timeLeft.m), label: t.min },
+              { val: pad(timeLeft.s), label: t.sec },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex flex-col items-center rounded-2xl border border-[#D4AF5A]/50 bg-theme-card/90 px-1 py-2.5 shadow-lg ring-1 ring-inset ring-white/10 backdrop-blur-md"
+              >
+                <span className="gold-foil font-serif text-2xl font-bold leading-none">
+                  {item.val}
+                </span>
+                <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#EBD399]/90">
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </motion.div>
 
-        <motion.div {...(unveiled ? fadeUp(0.54) : {})}>
-          <h2 className="gold-foil font-serif text-[clamp(1.65rem,6.8vw,2.15rem)] font-semibold leading-tight tracking-wide">
-            {t.bname}
-          </h2>
-          <p className="mt-1 text-xs text-[#FBF7EE]/90">
-            <span className="uppercase tracking-wider text-[#EBD399]">{t.dau} </span>
-            <span className="font-serif text-sm italic text-[#FFF3CA]">{t.bpar}</span>
-          </p>
-        </motion.div>
-
-        <GoldDivider className="my-3.5" />
-
-        <motion.p
-          {...(unveiled ? fadeUp(0.64) : {})}
-          className="max-w-xs text-xs leading-relaxed text-[#FBF7EE]/95"
-        >
-          {t.invite}
-        </motion.p>
-
+        {/* Date & Venue Pills */}
         <motion.div
-          {...(unveiled ? fadeUp(0.74) : {})}
+          {...(unveiled ? fadeUp(0.55) : {})}
           className="mt-4 flex flex-wrap items-center justify-center gap-2"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-theme-card/90 px-3 py-1.5 text-[11px] font-medium text-[#F7E7B7]">
@@ -133,11 +142,12 @@ export default function HeroSection({ t, unveiled }) {
           </span>
         </motion.div>
 
+        {/* Scroll Prompt */}
         <motion.a
-          href="#save-the-date"
+          href="#patrika"
           initial={{ opacity: 0 }}
           animate={unveiled ? { opacity: 1 } : {}}
-          transition={{ delay: 0.95, duration: 0.6 }}
+          transition={{ delay: 0.78, duration: 0.6 }}
           className="mt-6 flex flex-col items-center gap-1 text-[10px] uppercase tracking-[0.22em] text-[#D4AF5A]/90"
         >
           <span>{t.scrollDown}</span>

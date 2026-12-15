@@ -22,7 +22,7 @@ function getISTDateKey(date = new Date()) {
   }
 }
 
-export default function SaveTheDateSection({ lang, t, onToast }) {
+export default function SaveTheDateSection({ lang, t, onToast, onRevealSound }) {
   const [revealMode, setRevealMode] = useState('scratch'); // 'scratch' | 'scroll'
   const [unrolled, setUnrolled] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -53,6 +53,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
   }, []);
 
   const fireBurst = () => {
+    onRevealSound?.();
     const rect = cardRef.current?.getBoundingClientRect();
     window.dispatchEvent(
       new CustomEvent('wedding-burst', {
