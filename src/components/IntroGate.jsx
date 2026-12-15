@@ -2,6 +2,32 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
+import { SacredMandala3D, TempleToranStrip } from './HinduSymbols';
+
+function GoldenDoorCarving({ side }) {
+  const isLeft = side === 'left';
+  return (
+    <div
+      className={`relative h-full w-full overflow-hidden border-[#D4AF5A]/80 bg-[#050E20] ${
+        isLeft
+          ? 'border-r border-[#D4AF5A]/60 shadow-[inset_-14px_0_32px_rgba(0,0,0,0.7)]'
+          : 'border-l border-[#D4AF5A]/60 shadow-[inset_14px_0_32px_rgba(0,0,0,0.7)]'
+      }`}
+    >
+      {/* Photorealistic South Indian Garbhagriha Golden Temple Doors split cleanly at center seam */}
+      <img
+        src={WEDDING_CONFIG.images.templeDoors}
+        alt=""
+        className={`pointer-events-none absolute top-0 h-full w-[200%] max-w-none object-cover ${
+          isLeft ? 'left-0' : '-left-full'
+        }`}
+      />
+      {/* Subtle royal sapphire & candlelight vignette so the center seal & typography remain crisp */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,14,32,0.58)_0%,rgba(5,14,32,0.32)_55%,rgba(5,14,32,0.62)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 border-y border-[#D4AF5A]/30" />
+    </div>
+  );
+}
 
 export default function IntroGate({ guestName, t, onUnveil }) {
   const [progress, setProgress] = useState(0);
@@ -12,6 +38,10 @@ export default function IntroGate({ guestName, t, onUnveil }) {
     let mounted = true;
     const assetUrls = [
       WEDDING_CONFIG.images.royalCrest,
+      WEDDING_CONFIG.images.templeDoors,
+      WEDDING_CONFIG.images.sacredMandala,
+      WEDDING_CONFIG.images.kalashBlessings,
+      WEDDING_CONFIG.images.floralGarland,
       WEDDING_CONFIG.images.stationeryBg,
       WEDDING_CONFIG.images.mandapPalace,
       WEDDING_CONFIG.images.receptionPalace,
@@ -66,7 +96,7 @@ export default function IntroGate({ guestName, t, onUnveil }) {
     window.dispatchEvent(
       new CustomEvent('wedding-burst', {
         detail: {
-          x: window.innerWidth * 0.5,
+          x: Math.min(window.innerWidth, 440) * 0.5,
           y: window.innerHeight * 0.5,
           count: 85,
         },
@@ -81,78 +111,94 @@ export default function IntroGate({ guestName, t, onUnveil }) {
         key="intro-gate"
         initial={{ opacity: 1 }}
         animate={{ opacity: opening ? 0 : 1 }}
-        transition={{ duration: 0.9, delay: opening ? 0.95 : 0, ease: 'easeInOut' }}
-        className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#1D030A] ${
+        transition={{ duration: 0.9, delay: opening ? 1.05 : 0, ease: 'easeInOut' }}
+        className={`fixed left-1/2 top-0 z-50 flex h-[100dvh] w-full max-w-[440px] -translate-x-1/2 items-center justify-center overflow-hidden bg-[#050E20] ${
           opening ? 'pointer-events-none' : ''
         }`}
-        style={{ perspective: '1600px' }}
+        style={{ perspective: '1400px' }}
       >
-        {/* Twin Royal Velvet Doors */}
+        {/* Twin 3D Carved Royal Blue & Gold Palace Doors */}
         <motion.div
-          animate={opening ? { rotateY: -108, opacity: 0.35 } : { rotateY: 0, opacity: 1 }}
-          transition={{ duration: 1.25, ease: [0.65, 0, 0.25, 1] }}
+          animate={opening ? { rotateY: -112, opacity: 0.2 } : { rotateY: 0, opacity: 1 }}
+          transition={{ duration: 1.35, ease: [0.65, 0, 0.25, 1] }}
           style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
-          className="velvet-surface absolute inset-y-0 left-0 w-1/2 border-r border-[#D4AF5A]/50 shadow-[inset_-18px_0_45px_rgba(0,0,0,0.65)]"
+          className="absolute inset-y-0 left-0 w-1/2"
         >
-          <div className="m-3 h-[calc(100%-24px)] rounded-l-xl border border-[#D4AF5A]/30 sm:m-5 sm:h-[calc(100%-40px)]" />
+          <GoldenDoorCarving side="left" />
         </motion.div>
 
         <motion.div
-          animate={opening ? { rotateY: 108, opacity: 0.35 } : { rotateY: 0, opacity: 1 }}
-          transition={{ duration: 1.25, ease: [0.65, 0, 0.25, 1] }}
+          animate={opening ? { rotateY: 112, opacity: 0.2 } : { rotateY: 0, opacity: 1 }}
+          transition={{ duration: 1.35, ease: [0.65, 0, 0.25, 1] }}
           style={{ transformOrigin: 'right center', transformStyle: 'preserve-3d' }}
-          className="velvet-surface absolute inset-y-0 right-0 w-1/2 border-l border-[#D4AF5A]/50 shadow-[inset_18px_0_45px_rgba(0,0,0,0.65)]"
+          className="absolute inset-y-0 right-0 w-1/2"
         >
-          <div className="m-3 h-[calc(100%-24px)] rounded-r-xl border border-[#D4AF5A]/30 sm:m-5 sm:h-[calc(100%-40px)]" />
+          <GoldenDoorCarving side="right" />
         </motion.div>
 
-        {/* Warm golden core bloom behind doors when opening */}
+        {/* Top Real Jasmine, Marigold & Rose Garland */}
+        <TempleToranStrip />
+
+        {/* Warm golden light beam bursting between doors as they part */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.6 }}
-          animate={opening ? { opacity: 1, scale: 2.1 } : { opacity: 0.35, scale: 1 }}
-          transition={{ duration: 1.1 }}
+          initial={{ opacity: 0.25, scale: 0.7 }}
+          animate={opening ? { opacity: 1, scale: 2.3 } : { opacity: 0.3, scale: 1 }}
+          transition={{ duration: 1.15 }}
           style={{
             background:
-              'radial-gradient(circle, rgba(247,231,183,0.42) 0%, rgba(212,175,90,0.14) 48%, transparent 74%)',
+              'radial-gradient(circle, rgba(247,231,183,0.48) 0%, rgba(212,175,90,0.16) 46%, transparent 74%)',
           }}
-          className="pointer-events-none absolute h-72 w-72 rounded-full blur-3xl"
+          className="pointer-events-none absolute h-64 w-64 rounded-full blur-3xl"
         />
 
-        {/* Center Medallion & Loader / Seal */}
+        {/* Center Ganesha Seal */}
         <motion.div
-          animate={opening ? { scale: 1.16, opacity: 0 } : { scale: 1, opacity: 1 }}
-          transition={{ duration: 0.65 }}
-          className="relative z-10 flex w-full max-w-sm flex-col items-center px-6 text-center"
+          animate={opening ? { scale: 1.15, opacity: 0 } : { scale: 1, opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          className="relative z-10 flex w-full flex-col items-center px-5 pt-14 text-center"
         >
-          <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.28em] text-[#D4AF5A]/90">
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.26em] text-[#D4AF5A]">
             {t.blessing}
           </p>
 
-          {/* Interactive Royal Crest Seal */}
           <button
             type="button"
             onClick={handleOpen}
             disabled={!ready}
             aria-label={t.tap}
-            className="group relative flex h-52 w-52 items-center justify-center rounded-full focus:outline-none sm:h-60 sm:w-60"
+            className="group relative mx-auto flex h-52 w-52 shrink-0 items-center justify-center rounded-full focus:outline-none"
+            style={{ perspective: '1000px' }}
           >
-            {/* Outer rotating filigree halo */}
-            <motion.span
-              animate={{ rotate: 360 }}
-              transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0 rounded-full border border-dashed border-[#D4AF5A]/45"
-            />
-            <span className="absolute inset-2 rounded-full border border-[#D4AF5A]/35 transition duration-500 group-hover:scale-105 group-hover:border-[#F7E7B7]/70" />
+            {/* Rotating Royal Sapphire Gold Mandala Aura */}
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <motion.img
+                src={WEDDING_CONFIG.images.sacredMandala}
+                alt=""
+                animate={{ rotateZ: 360 }}
+                transition={{ duration: 52, repeat: Infinity, ease: 'linear' }}
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(circle, rgba(0,0,0,1) 46%, rgba(0,0,0,0) 71%)',
+                  maskImage:
+                    'radial-gradient(circle, rgba(0,0,0,1) 46%, rgba(0,0,0,0) 71%)',
+                }}
+                className="h-64 w-64 max-w-none rounded-full object-cover opacity-80 mix-blend-lighten"
+              />
+            </div>
 
-            {/* Circular Progress Arc while loading */}
+            <SacredMandala3D size={236} className="absolute" />
+
             {!ready && (
-              <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100">
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+                viewBox="0 0 100 100"
+              >
                 <circle
                   cx="50"
                   cy="50"
                   r="47"
                   fill="none"
-                  stroke="rgba(212,175,90,0.16)"
+                  stroke="rgba(212,175,90,0.18)"
                   strokeWidth="1.5"
                 />
                 <circle
@@ -170,44 +216,52 @@ export default function IntroGate({ guestName, t, onUnveil }) {
               </svg>
             )}
 
-            {/* Ganesha Medallion Artwork */}
-            <div className="relative h-40 w-40 overflow-hidden rounded-full border-2 border-[#D4AF5A] shadow-[0_0_45px_rgba(212,175,90,0.38)] transition duration-500 group-hover:scale-[1.03] group-active:scale-95 sm:h-48 sm:w-48">
+            {/* Royal Blue & Gold Ganesha Medallion */}
+            <motion.div
+              whileHover={{ scale: 1.05, rotateY: 8 }}
+              whileTap={{ scale: 0.94 }}
+              style={{ transformStyle: 'preserve-3d' }}
+              className="relative z-10 aspect-square h-36 w-36 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF5A] shadow-[0_0_45px_rgba(212,175,90,0.45)]"
+            >
               <img
                 src={WEDDING_CONFIG.images.royalCrest}
                 alt="Royal Ganesha Crest"
                 className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-[#F7E7B7]/40" />
-            </div>
+              <div className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-[#F7E7B7]/45" />
+            </motion.div>
           </button>
 
-          {/* Monogram */}
-          <div className="mt-5">
-            <p className="gold-foil font-serif text-3xl font-semibold tracking-[0.14em] sm:text-4xl">
-              P <span className="italic font-normal">&amp;</span> S
+          <div className="mt-4">
+            <p className="gold-foil font-serif text-3xl font-semibold tracking-wider">
+              Pavan <span className="italic font-normal">&amp;</span> Shalini
             </p>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.24em] text-[#EBD399]/75">
+            <p className="mt-1 text-[11px] uppercase tracking-[0.24em] text-[#EBD399]/80">
               26 · 02 · 2027
             </p>
           </div>
 
-          {/* Personalized Guest Ribbon */}
-          {guestName && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-5 rounded-full border border-[#D4AF5A]/45 bg-[#3B0A17]/80 px-5 py-2 backdrop-blur-md"
-            >
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF5A]">{t.for}</p>
-              <p className="font-serif text-lg italic text-[#F7E7B7]">{guestName}</p>
-            </motion.div>
-          )}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 rounded-full border border-[#D4AF5A]/50 bg-[#07142B]/85 px-5 py-1.5 backdrop-blur-md"
+          >
+            {guestName ? (
+              <>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF5A]">{t.for}</p>
+                <p className="font-serif text-base italic text-[#F7E7B7]">{guestName}</p>
+              </>
+            ) : (
+              <p className="font-serif text-sm italic tracking-wide text-[#F7E7B7]">
+                {t.universalInvite}
+              </p>
+            )}
+          </motion.div>
 
-          {/* Loader Status or Tap CTA */}
-          <div className="mt-6 min-h-[44px]">
+          <div className="mt-5 min-h-[44px]">
             {!ready ? (
               <div className="flex flex-col items-center gap-1">
-                <p className="text-xs tracking-wide text-[#FBF5EC]/75">{t.loading}</p>
+                <p className="text-xs tracking-wide text-[#FBF7EE]/75">{t.loading}</p>
                 <span className="font-serif text-sm font-semibold text-[#D4AF5A]">{progress}%</span>
               </div>
             ) : (
@@ -217,7 +271,7 @@ export default function IntroGate({ guestName, t, onUnveil }) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileTap={{ scale: 0.96 }}
-                className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-[#5E1325] via-[#7A1B32] to-[#5E1325] px-6 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F7E7B7] shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
+                className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-[#0F244D] via-[#1B3D7A] to-[#0F244D] px-6 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F7E7B7] shadow-[0_8px_28px_rgba(0,0,0,0.6)]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#F7E7B7]" />
                 <span>{t.tap}</span>

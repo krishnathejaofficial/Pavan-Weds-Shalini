@@ -5,15 +5,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #2b0610;
+    background-color: #040b1a;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, sans-serif;
-    background-color: #2b0610;
-    color: #fbf5ec;
+    background-color: #040b1a;
+    color: #fbf7ee;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
@@ -21,18 +21,18 @@
 
 /* Luxury Champagne Gold Foil Gradient Text */
 .gold-foil {
-  background: linear-gradient(135deg, #fff2c2 0%, #e6c26e 32%, #c99a3b 52%, #f8e8b0 74%, #b58429 100%);
+  background: linear-gradient(135deg, #fff4cc 0%, #ebd082 34%, #c99834 56%, #f8e9b4 78%, #b38226 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Subtle velvet radial texture */
-.velvet-surface {
+/* Royal Midnight Sapphire Surface */
+.sapphire-surface {
   background:
-    radial-gradient(circle at 50% 18%, rgba(157, 52, 78, 0.28), transparent 55%),
+    radial-gradient(circle at 50% 15%, rgba(28, 65, 130, 0.34), transparent 56%),
     radial-gradient(circle at 80% 80%, rgba(212, 175, 90, 0.08), transparent 50%),
-    linear-gradient(180deg, #3b0a17 0%, #2b0610 55%, #1d030a 100%);
+    linear-gradient(180deg, #0b1c3d 0%, #07142b 52%, #050d1e 100%);
 }
 
 /* Animated shimmer sweep on luxury CTA buttons */
@@ -45,7 +45,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 245, 205, 0.28) 50%, transparent 75%);
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 245, 205, 0.26) 50%, transparent 75%);
   animation: shimmer 4.5s infinite;
 }
 @keyframes shimmer {

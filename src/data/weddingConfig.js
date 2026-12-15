@@ -1,5 +1,5 @@
 /* ============ WEDDING CONFIGURATION ============
- * Edit dates, venue, WhatsApp RSVP, music, events, and photo gallery here.
+ * Edit dates, venue, WhatsApp RSVP, music, events, travel hubs, and photo gallery here.
  */
 export const WEDDING_CONFIG = {
   // Wedding moment (Muhurtham / Pheras): Friday 26 Feb 2027, 5:00 AM IST
@@ -16,10 +16,14 @@ export const WEDDING_CONFIG = {
   song: '/assets/music/song.mp3',
   heroPhoto: '/assets/photos/p1.jpg',
   images: {
-    royalCrest: '/images/royal-crest.jpg',
+    royalCrest: '/images/royal-crest-blue.jpg',
+    templeDoors: '/images/temple-golden-doors.jpg',
     stationeryBg: '/images/stationery-bg.jpg',
     mandapPalace: '/images/mandap-palace.jpg',
     receptionPalace: '/images/reception-palace.jpg',
+    sacredMandala: '/images/sacred-mandala-blue.jpg',
+    kalashBlessings: '/images/kalash-blessings-blue.jpg',
+    floralGarland: '/images/floral-garland-blue.jpg',
   },
   // Festivities: toggle `on: true/false` to show or hide any ceremony card
   events: [
@@ -30,8 +34,7 @@ export const WEDDING_CONFIG = {
       image: '/images/mandap-palace.jpg',
       date: '2027-02-24T10:00:00+05:30',
       place: 'Madharapakkam',
-      swatch: '#F2B705',
-      accent: 'from-amber-900/60 via-amber-950/80 to-[#2B0610]',
+      accent: 'from-[#0B1C3D]/55 via-[#07142B]/80 to-[#050D1E]',
     },
     {
       id: 'me',
@@ -40,8 +43,7 @@ export const WEDDING_CONFIG = {
       image: '/images/stationery-bg.jpg',
       date: '2027-02-24T16:00:00+05:30',
       place: 'Madharapakkam',
-      swatch: '#2F6B3A',
-      accent: 'from-emerald-950/60 via-[#2B0610]/85 to-[#2B0610]',
+      accent: 'from-[#0B1C3D]/55 via-[#07142B]/80 to-[#050D1E]',
     },
     {
       id: 'sa',
@@ -50,8 +52,7 @@ export const WEDDING_CONFIG = {
       image: '/images/reception-palace.jpg',
       date: '2027-02-24T19:00:00+05:30',
       place: 'Madharapakkam',
-      swatch: '#8A3FA8',
-      accent: 'from-purple-950/60 via-[#2B0610]/85 to-[#2B0610]',
+      accent: 'from-[#0B1C3D]/55 via-[#07142B]/80 to-[#050D1E]',
     },
     {
       id: 'rc',
@@ -60,8 +61,7 @@ export const WEDDING_CONFIG = {
       image: '/images/reception-palace.jpg',
       date: '2027-02-25T18:00:00+05:30',
       place: 'K.V.C Mahal · Madharapakkam',
-      swatch: '#7A1B32',
-      accent: 'from-[#5E1325]/35 via-[#2B0610]/70 to-[#1E040B]',
+      accent: 'from-[#0B1C3D]/35 via-[#07142B]/72 to-[#050D1E]',
     },
     {
       id: 'ph',
@@ -70,11 +70,17 @@ export const WEDDING_CONFIG = {
       image: '/images/mandap-palace.jpg',
       date: '2027-02-26T05:00:00+05:30',
       place: 'K.V.C Mahal · Madharapakkam',
-      swatch: '#D4AF5A',
-      accent: 'from-[#6B3B0F]/35 via-[#2B0610]/70 to-[#1E040B]',
+      accent: 'from-[#0B1C3D]/35 via-[#07142B]/72 to-[#050D1E]',
     },
   ],
-  // Engagement / Story gallery with exact orientation + focus point
+  // Outstation travel hubs to K.V.C Mahal, Madharapakkam
+  travelHubs: [
+    { id: 'maa', iconName: 'Plane', dist: '~72 km', time: '1 hr 45 min', route: 'via NH16 & Periyapalayam' },
+    { id: 'tir', iconName: 'Plane', dist: '~75 km', time: '1 hr 45 min', route: 'via Sathyavedu Main Rd' },
+    { id: 'gpd', iconName: 'Train', dist: '~24 km', time: '35 min', route: 'Nearest major rail hub' },
+    { id: 'mas', iconName: 'Train', dist: '~64 km', time: '1 hr 35 min', route: 'Chennai Central · NH16' },
+  ],
+  // Engagement / Story gallery
   photos: [
     { src: '/assets/photos/p1.jpg', pos: '42% 35%', orientation: 'landscape' },
     { src: '/assets/photos/p2.jpg', pos: '50% 25%', orientation: 'portrait' },

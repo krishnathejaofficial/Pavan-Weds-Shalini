@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Flower2 } from 'lucide-react';
 import { WEDDING_CONFIG } from './data/weddingConfig';
 import { I18N, LANGS } from './data/translations';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
@@ -7,8 +8,10 @@ import ParticleCanvas from './components/ParticleCanvas';
 import FloatingControls from './components/FloatingControls';
 import IntroGate from './components/IntroGate';
 import HeroSection from './components/HeroSection';
+import PushpanjaliBar from './components/PushpanjaliBar';
 import SaveTheDateSection from './components/SaveTheDateSection';
 import EventsSection from './components/EventsSection';
+import PatrikaSection from './components/PatrikaSection';
 import StorySection from './components/StorySection';
 import ReceptionSection from './components/ReceptionSection';
 import VenueSection from './components/VenueSection';
@@ -21,6 +24,14 @@ export default function App() {
       if (saved && I18N[saved]) return saved;
     } catch {}
     return 'en';
+  });
+
+  const [blessCount, setBlessCount] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('wed_bless_count'));
+      if (Number.isFinite(saved) && saved >= 108) return saved;
+    } catch {}
+    return 108;
   });
 
   const [showIntro, setShowIntro] = useState(true);
@@ -57,7 +68,7 @@ export default function App() {
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToastMsg(''), 2400);
+    toastTimer.current = setTimeout(() => setToastMsg(''), 2500);
   }, []);
 
   const handleUnveil = useCallback(() => {
@@ -74,54 +85,97 @@ export default function App() {
     setShowIntro(true);
   }, []);
 
+  const handlePushpanjali = useCallback(
+    (coords = {}) => {
+      setBlessCount((c) => {
+        const next = c + 1;
+        try {
+          localStorage.setItem('wed_bless_count', String(next));
+        } catch {}
+        return next;
+      });
+      window.dispatchEvent(
+        new CustomEvent('wedding-burst', {
+          detail: {
+            shower: true,
+            count: 90,
+            x: coords.x,
+            y: coords.y,
+          },
+        })
+      );
+      showToast(t.blessToast);
+    },
+    [showToast, t.blessToast]
+  );
+
   return (
-    <div className="velvet-surface relative min-h-[100dvh] w-full overflow-x-clip text-[#FBF5EC]">
-      {/* Ambient Gold Stardust + Celebratory Petals Canvas */}
-      <ParticleCanvas />
+    <div className="min-h-[100dvh] w-full bg-[#040B1A] text-[#FBF7EE]">
+      {/* Dedicated Mobile-Phone-Screen Stage (max-w-[440px] centered on desktop) */}
+      <div className="sapphire-surface relative mx-auto min-h-[100dvh] w-full max-w-[440px] overflow-x-clip shadow-[0_0_95px_rgba(0,0,0,0.85)] md:border-x md:border-[#D4AF5A]/25">
+        <ParticleCanvas />
 
-      {/* Royal Velvet Gate Intro */}
-      {showIntro && (
-        <IntroGate guestName={guestName} t={t} onUnveil={handleUnveil} />
-      )}
-
-      {/* Top Audio & Language Controls */}
-      <FloatingControls
-        visible={!showIntro}
-        isPlaying={isPlaying}
-        onToggleMusic={toggleMusic}
-        lang={lang}
-        onChangeLang={setLang}
-        t={t}
-      />
-
-      {/* Main Wedding Invitation Journey */}
-      <main>
-        <HeroSection t={t} unveiled={unveiled} />
-        <SaveTheDateSection lang={lang} t={t} onToast={showToast} />
-        <EventsSection lang={lang} t={t} />
-        <StorySection t={t} />
-        <ReceptionSection lang={lang} t={t} />
-        <VenueSection t={t} onToast={showToast} />
-        <ClosingSection
-          t={t}
-          onToast={showToast}
-          onReplayIntro={handleReplayIntro}
-        />
-      </main>
-
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toastMsg && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            className="fixed bottom-6 left-1/2 z-[90] -translate-x-1/2 rounded-full border border-[#D4AF5A]/60 bg-[#25050E]/95 px-5 py-2.5 text-xs font-medium tracking-wide text-[#F7E7B7] shadow-2xl backdrop-blur-md"
-          >
-            {toastMsg}
-          </motion.div>
+        {showIntro && (
+          <IntroGate guestName={guestName} t={t} onUnveil={handleUnveil} />
         )}
-      </AnimatePresence>
+
+        <FloatingControls
+          visible={!showIntro}
+          isPlaying={isPlaying}
+          onToggleMusic={toggleMusic}
+          lang={lang}
+          onChangeLang={setLang}
+          t={t}
+        />
+
+        <main>
+          <HeroSection t={t} unveiled={unveiled} />
+          <PushpanjaliBar count={blessCount} onShower={handlePushpanjali} t={t} />
+          <SaveTheDateSection lang={lang} t={t} onToast={showToast} />
+          <EventsSection lang={lang} t={t} />
+          <PatrikaSection t={t} />
+          <StorySection t={t} />
+          <ReceptionSection lang={lang} t={t} />
+          <VenueSection t={t} onToast={showToast} />
+          <ClosingSection
+            t={t}
+            onToast={showToast}
+            onReplayIntro={handleReplayIntro}
+          />
+        </main>
+
+        {/* Floating Quick Pushpanjali Button (bottom-right inside Mobile Stage) */}
+        {!showIntro && (
+          <div className="pointer-events-none fixed bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-full max-w-[440px] -translate-x-1/2 justify-end px-4">
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => handlePushpanjali()}
+              aria-label={t.blessShort}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A] bg-[#07142B]/90 px-3.5 py-2 text-[11px] font-medium text-[#F7E7B7] shadow-[0_8px_24px_rgba(0,0,0,0.6)] backdrop-blur-md transition hover:bg-[#0F244D]"
+            >
+              <Flower2 className="h-3.5 w-3.5 text-[#D4AF5A]" />
+              <span>{t.blessShort}</span>
+            </motion.button>
+          </div>
+        )}
+
+        {/* Toast Notification */}
+        <AnimatePresence>
+          {toastMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              className="fixed bottom-16 left-1/2 z-[90] w-[90%] max-w-[380px] -translate-x-1/2 rounded-2xl border border-[#D4AF5A]/60 bg-[#07142B]/95 px-4 py-2.5 text-center text-xs font-medium leading-snug text-[#F7E7B7] shadow-2xl backdrop-blur-md"
+            >
+              {toastMsg}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

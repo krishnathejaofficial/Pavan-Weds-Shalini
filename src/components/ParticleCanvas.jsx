@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 /**
  * 60fps Canvas Particle Engine:
- * Ambient shimmering gold stardust + triggered celebratory rose-petal & gold-foil bursts.
+ * Ambient gold stardust + Pushpanjali rose-petal & golden Akshata showers.
  */
 export default function ParticleCanvas() {
   const canvasRef = useRef(null);
@@ -13,10 +13,10 @@ export default function ParticleCanvas() {
     const ctx = canvas.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
-    let width = window.innerWidth;
+    let width = Math.min(window.innerWidth, 440);
     let height = window.innerHeight;
     const resize = () => {
-      width = window.innerWidth;
+      width = Math.min(window.innerWidth, 440);
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -25,43 +25,63 @@ export default function ParticleCanvas() {
     window.addEventListener('resize', resize);
 
     // Subtle ambient floating gold dust motes
-    const dustCount = width < 640 ? 22 : 38;
-    const dust = Array.from({ length: dustCount }, () => ({
+    const dust = Array.from({ length: 24 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.9 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.22,
-      vy: -0.15 - Math.random() * 0.3,
-      alpha: 0.2 + Math.random() * 0.5,
+      r: 0.9 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: -0.15 - Math.random() * 0.28,
+      alpha: 0.2 + Math.random() * 0.45,
       phase: Math.random() * Math.PI * 2,
     }));
 
     let bursts = [];
-    const colors = ['#F7E7B7', '#D4AF5A', '#E88DA1', '#C4385A', '#FFF6DC'];
+    // Pushpanjali palette: golden Akshata, jasmine ivory, crimson & blush rose petals
+    const colors = ['#F7E7B7', '#D4AF5A', '#FFD166', '#E63956', '#FFB3C1', '#FFF8E7'];
 
     const spawnBurst = (detail = {}) => {
+      const count = detail.count ?? 70;
+      const isShower = Boolean(detail.shower);
       const originX = detail.x ?? width * 0.5;
       const originY = detail.y ?? height * 0.45;
-      const count = detail.count ?? 68;
+
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 2.2 + Math.random() * 7.5;
-        const isPetal = Math.random() < 0.48;
-        bursts.push({
-          x: originX + (Math.random() - 0.5) * 32,
-          y: originY + (Math.random() - 0.5) * 20,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 3.2,
-          g: isPetal ? 0.08 : 0.14,
-          size: isPetal ? 5 + Math.random() * 5 : 2.5 + Math.random() * 3.5,
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.14,
-          color: colors[i % colors.length],
-          isPetal,
-          life: 1,
-          decay: isPetal ? 0.0065 : 0.009,
-          sway: Math.random() * Math.PI * 2,
-        });
+        const isPetal = Math.random() < 0.6;
+        if (isShower) {
+          bursts.push({
+            x: Math.random() * width,
+            y: -15 - Math.random() * 120,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: 1.6 + Math.random() * 3.4,
+            g: 0.045,
+            size: isPetal ? 5.5 + Math.random() * 5.5 : 2.5 + Math.random() * 3,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.12,
+            color: colors[i % colors.length],
+            isPetal,
+            life: 1,
+            decay: 0.0042,
+            sway: Math.random() * Math.PI * 2,
+          });
+        } else {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2 + Math.random() * 6.5;
+          bursts.push({
+            x: originX + (Math.random() - 0.5) * 24,
+            y: originY + (Math.random() - 0.5) * 16,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.8,
+            g: isPetal ? 0.075 : 0.12,
+            size: isPetal ? 5 + Math.random() * 5 : 2.5 + Math.random() * 3.2,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.14,
+            color: colors[i % colors.length],
+            isPetal,
+            life: 1,
+            decay: isPetal ? 0.006 : 0.0085,
+            sway: Math.random() * Math.PI * 2,
+          });
+        }
       }
     };
 
@@ -74,7 +94,6 @@ export default function ParticleCanvas() {
       ctx.clearRect(0, 0, width, height);
 
       if (!document.hidden) {
-        // Draw gentle gold dust
         for (const p of dust) {
           p.x += p.vx + Math.sin((p.phase += 0.015)) * 0.12;
           p.y += p.vy;
@@ -92,7 +111,6 @@ export default function ParticleCanvas() {
           ctx.fill();
         }
 
-        // Draw active bursts
         bursts = bursts.filter((b) => b.life > 0.02 && b.y < height + 40);
         for (const b of bursts) {
           b.vy += b.g;
@@ -109,10 +127,10 @@ export default function ParticleCanvas() {
           ctx.fillStyle = b.color;
           if (b.isPetal) {
             ctx.beginPath();
-            ctx.ellipse(0, 0, b.size, b.size * 0.58, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, b.size, b.size * 0.56, 0, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            ctx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size * 0.7);
+            ctx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size * 0.72);
           }
           ctx.restore();
         }
@@ -132,7 +150,7 @@ export default function ParticleCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-40 h-full w-full"
+      className="pointer-events-none fixed left-1/2 top-0 z-40 h-full w-full max-w-[440px] -translate-x-1/2"
     />
   );
 }
