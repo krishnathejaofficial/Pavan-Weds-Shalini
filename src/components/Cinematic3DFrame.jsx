@@ -3,19 +3,19 @@ import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 
 /**
- * Scroll-driven 3D Cinema Backdrop:
- * Gives continuous video-like camera dolly, Tirumala temple twilight parallax,
- * and 3D tilted rotating sacred mandala floor as the user scrolls.
+ * Scroll-driven Cinema Backdrop:
+ * Subtle depth-of-field temple parallax + gentle light sweep so the background
+ * adds atmospheric motion without competing with foreground typography.
  */
 export function CinemaBackdrop() {
   const { scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, { stiffness: 70, damping: 24, restDelta: 0.001 });
 
-  const templeScale = useTransform(smooth, [0, 0.5, 1], [1.02, 1.18, 1.08]);
-  const templeY = useTransform(smooth, [0, 1], ['0%', '-12%']);
-  const templeOpacity = useTransform(smooth, [0, 0.25, 0.7, 1], [0.22, 0.34, 0.28, 0.36]);
-  const yantraRotate = useTransform(smooth, [0, 1], [0, 220]);
-  const lightSweepY = useTransform(smooth, [0, 1], ['-20%', '85%']);
+  const templeScale = useTransform(smooth, [0, 0.5, 1], [1.03, 1.15, 1.07]);
+  const templeY = useTransform(smooth, [0, 1], ['0%', '-10%']);
+  const templeOpacity = useTransform(smooth, [0, 0.3, 0.7, 1], [0.1, 0.15, 0.12, 0.14]);
+  const yantraRotate = useTransform(smooth, [0, 1], [0, 180]);
+  const lightSweepY = useTransform(smooth, [0, 1], ['-15%', '80%']);
 
   return (
     <div
@@ -23,7 +23,7 @@ export function CinemaBackdrop() {
       className="pointer-events-none fixed left-1/2 top-0 z-0 h-[100dvh] w-full max-w-[440px] -translate-x-1/2 overflow-hidden"
       style={{ perspective: '1000px' }}
     >
-      {/* Layer 1: Continuous Video-Style Dolly Zoom on Sacred Tirumala Temple */}
+      {/* Layer 1: Softly blurred, low-opacity Temple Dolly Zoom */}
       <motion.div
         style={{ scale: templeScale, y: templeY, opacity: templeOpacity }}
         className="absolute inset-0"
@@ -31,16 +31,16 @@ export function CinemaBackdrop() {
         <img
           src={WEDDING_CONFIG.images.tirumalaTemple}
           alt=""
-          className="h-[115%] w-full object-cover object-top"
+          className="h-[115%] w-full object-cover object-top saturate-50 blur-[1.5px]"
         />
       </motion.div>
 
-      {/* Layer 2: Royal Sapphire Gradient Scrim for crystal readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#061124]/88 via-[#07142B]/80 to-[#050D1E]/92" />
+      {/* Layer 2: Deep Theme Scrim ensuring crisp foreground legibility */}
+      <div className="absolute inset-0 bg-gradient-to-b from-theme-outer/94 via-theme-deep/88 to-theme-outer/96" />
 
-      {/* Layer 3: True 3D Tilted Sacred Mandala Plane rotating smoothly with Scroll */}
+      {/* Layer 3: Subtle 3D Tilted Sacred Mandala Floor */}
       <div
-        className="absolute inset-x-0 bottom-[-120px] flex justify-center opacity-25"
+        className="absolute inset-x-0 bottom-[-130px] flex justify-center opacity-10"
         style={{ perspective: '900px' }}
       >
         <motion.div
@@ -49,26 +49,26 @@ export function CinemaBackdrop() {
             rotateZ: yantraRotate,
             transformStyle: 'preserve-3d',
           }}
-          className="h-[380px] w-[380px]"
+          className="h-[360px] w-[360px]"
         >
           <img
             src={WEDDING_CONFIG.images.sacredMandala}
             alt=""
             style={{
               WebkitMaskImage:
-                'radial-gradient(circle, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 70%)',
+                'radial-gradient(circle, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 68%)',
               maskImage:
-                'radial-gradient(circle, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 70%)',
+                'radial-gradient(circle, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 68%)',
             }}
             className="h-full w-full rounded-full object-cover mix-blend-lighten"
           />
         </motion.div>
       </div>
 
-      {/* Layer 4: Subtle Golden Cinema Light Leak gliding down as user scrolls */}
+      {/* Layer 4: Subtle Ambient Theme Cinema Glow */}
       <motion.div
         style={{ top: lightSweepY }}
-        className="absolute left-1/2 h-48 w-[120%] -translate-x-1/2 rounded-full bg-[#D4AF5A]/10 blur-3xl"
+        className="absolute left-1/2 h-44 w-[110%] -translate-x-1/2 rounded-full bg-theme-glow/20 blur-3xl"
       />
     </div>
   );
@@ -85,9 +85,9 @@ export function Cinematic3DFrame({ children, className = '' }) {
   });
   const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 24 });
 
-  const scale = useTransform(smooth, [0, 0.45, 0.55, 1], [0.92, 1, 1, 0.94]);
-  const rotateX = useTransform(smooth, [0, 0.45, 0.55, 1], [10, 0, 0, -7]);
-  const opacity = useTransform(smooth, [0, 0.2, 0.85, 1], [0.45, 1, 1, 0.65]);
+  const scale = useTransform(smooth, [0, 0.42, 0.58, 1], [0.94, 1, 1, 0.96]);
+  const rotateX = useTransform(smooth, [0, 0.42, 0.58, 1], [8, 0, 0, -5]);
+  const opacity = useTransform(smooth, [0, 0.18, 0.85, 1], [0.55, 1, 1, 0.72]);
 
   return (
     <div ref={ref} style={{ perspective: '1100px' }} className={className}>

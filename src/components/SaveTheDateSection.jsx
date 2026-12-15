@@ -113,13 +113,13 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
       <SectionHeader eyebrow={t.unrolled} title={t.std} subtitle={t.stdSub} />
 
       {/* Switcher: Gold Scratch Card vs Royal Scroll */}
-      <div className="mx-auto mb-5 flex w-fit items-center gap-1 rounded-full border border-[#D4AF5A]/45 bg-[#07142B]/90 p-1 shadow-lg">
+      <div className="mx-auto mb-5 flex w-fit items-center gap-1 rounded-full border border-[#D4AF5A]/45 bg-theme-surface/95 p-1 shadow-lg">
         <button
           type="button"
           onClick={() => setRevealMode('scratch')}
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition ${
             revealMode === 'scratch'
-              ? 'bg-gradient-to-r from-[#D4AF5A] to-[#F7E7B7] text-[#07142B] shadow'
+              ? 'bg-gradient-to-r from-[#D4AF5A] to-[#F7E7B7] text-theme-surface shadow'
               : 'text-[#EBD399]/80 hover:text-[#F7E7B7]'
           }`}
         >
@@ -132,7 +132,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
           onClick={() => setRevealMode('scroll')}
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition ${
             revealMode === 'scroll'
-              ? 'bg-gradient-to-r from-[#D4AF5A] to-[#F7E7B7] text-[#07142B] shadow'
+              ? 'bg-gradient-to-r from-[#D4AF5A] to-[#F7E7B7] text-theme-surface shadow'
               : 'text-[#EBD399]/80 hover:text-[#F7E7B7]'
           }`}
         >
@@ -177,7 +177,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-95"
               />
 
-              <div className="relative z-10 flex h-[385px] flex-col items-center justify-center px-5 text-center text-[#0B1C3D]">
+              <div className="relative z-10 flex h-[385px] flex-col items-center justify-center px-5 text-center text-theme-surface">
                 <img
                   src={WEDDING_CONFIG.images.royalCrest}
                   alt="Ganesha Crest"
@@ -186,18 +186,18 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8C6419]">
                   శుభ ముహూర్తం
                 </p>
-                <p className="mt-1 font-serif text-lg tracking-wide text-[#0F244D]">{weekday}</p>
-                <p className="font-serif text-7xl font-bold leading-none text-[#07142B] drop-shadow-sm">
+                <p className="mt-1 font-serif text-lg tracking-wide text-theme-elevated">{weekday}</p>
+                <p className="font-serif text-7xl font-bold leading-none text-theme-surface drop-shadow-sm">
                   {dayNum}
                 </p>
-                <p className="mt-1 font-serif text-lg uppercase tracking-[0.16em] text-[#0F244D]">
+                <p className="mt-1 font-serif text-lg uppercase tracking-[0.16em] text-theme-elevated">
                   {monthYear}
                 </p>
                 <div className="my-3 h-px w-24 bg-gradient-to-r from-transparent via-[#9A7424] to-transparent" />
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#17346B]">
-                  {t.muh} <span className="text-[#07142B]">{timeStr}</span>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-theme-accent">
+                  {t.muh} <span className="text-theme-surface">{timeStr}</span>
                 </p>
-                <p className="mt-1 text-xs font-medium text-[#0B1C3D]/80">
+                <p className="mt-1 text-xs font-medium text-theme-surface/80">
                   {WEDDING_CONFIG.venueName} · {WEDDING_CONFIG.venueCity}
                 </p>
               </div>
@@ -232,12 +232,12 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
                   className="flex flex-col items-center pt-1"
                 >
                   <span className="h-5 w-[2px] bg-[#D4AF5A]" />
-                  <span className="h-3.5 w-3.5 rounded-full border border-[#F7E7B7]/60 bg-gradient-to-br from-[#D4AF5A] to-[#0F244D] shadow" />
+                  <span className="h-3.5 w-3.5 rounded-full border border-[#F7E7B7]/60 bg-gradient-to-br from-[#D4AF5A] to-theme-elevated shadow" />
                   <span
-                    className="-mt-0.5 h-8 w-6 bg-gradient-to-b from-[#17346B] to-[#07142B] shadow-md"
+                    className="-mt-0.5 h-8 w-6 bg-gradient-to-b from-theme-accent to-theme-surface shadow-md"
                     style={{ clipPath: 'polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%)' }}
                   />
-                  <div className="mt-2.5 flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/50 bg-[#0B1C3D]/95 px-4 py-1.5 text-[11px] font-medium tracking-wide text-[#F7E7B7] shadow-lg">
+                  <div className="mt-2.5 flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/50 bg-theme-card/95 px-4 py-1.5 text-[11px] font-medium tracking-wide text-[#F7E7B7] shadow-lg">
                     <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#D4AF5A]" />
                     <span>{t.pull}</span>
                   </div>
@@ -252,9 +252,9 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mt-8 rounded-3xl border border-[#D4AF5A] bg-gradient-to-b from-[#142D5E]/95 to-[#07142B] p-5 text-center shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+            className="mt-8 rounded-3xl border border-[#D4AF5A] bg-gradient-to-b from-theme-elevated/95 to-theme-surface p-5 text-center shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF5A]/60 bg-[#061124]/90 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F7E7B7]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF5A]/60 bg-theme-outer/90 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F7E7B7]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -267,8 +267,8 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
               <div
                 className={`rounded-2xl border p-3.5 ${
                   activeDay === 1
-                    ? 'border-[#D4AF5A] bg-[#0B1C3D]'
-                    : 'border-[#D4AF5A]/35 bg-[#081733]/75'
+                    ? 'border-[#D4AF5A] bg-theme-card'
+                    : 'border-[#D4AF5A]/35 bg-theme-card/75'
                 }`}
               >
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF5A]">
@@ -281,8 +281,8 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
               <div
                 className={`rounded-2xl border p-3.5 ${
                   activeDay === 2
-                    ? 'border-[#D4AF5A] bg-[#0B1C3D]'
-                    : 'border-[#D4AF5A]/35 bg-[#081733]/75'
+                    ? 'border-[#D4AF5A] bg-theme-card'
+                    : 'border-[#D4AF5A]/35 bg-theme-card/75'
                 }`}
               >
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF5A]">
@@ -297,7 +297,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
               href={WEDDING_CONFIG.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-shimmer mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-[#0F244D] via-[#1B3D7A] to-[#0F244D] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F7E7B7]"
+              className="btn-shimmer mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-theme-elevated via-theme-accent to-theme-elevated px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F7E7B7]"
             >
               <MapPin className="h-3.5 w-3.5" />
               <span>{t.liveNavigate}</span>
@@ -319,7 +319,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
             ].map((item) => (
               <div
                 key={item.label}
-                className="flex flex-col items-center rounded-2xl border border-[#D4AF5A]/45 bg-gradient-to-b from-[#0F244D]/85 to-[#061124]/95 px-1.5 py-3 shadow-lg backdrop-blur-md"
+                className="flex flex-col items-center rounded-2xl border border-[#D4AF5A]/50 bg-gradient-to-b from-theme-elevated/90 to-theme-card/95 px-1.5 py-3 shadow-lg backdrop-blur-md"
               >
                 <span className="gold-foil font-serif text-2xl font-bold leading-none">
                   {item.val}
@@ -344,7 +344,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
               });
               onToast(t.calAdded);
             }}
-            className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-[#0F244D] via-[#1B3D7A] to-[#0F244D] px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#F7E7B7] shadow-xl transition hover:brightness-110 active:scale-95"
+            className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-theme-elevated via-theme-accent to-theme-elevated px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#F7E7B7] shadow-xl transition hover:brightness-110 active:scale-95"
           >
             <CalendarPlus className="h-4 w-4 text-[#F7E7B7]" />
             <span>{t.cal}</span>
@@ -354,7 +354,7 @@ export default function SaveTheDateSection({ lang, t, onToast }) {
             <button
               type="button"
               onClick={() => setPreviewLive((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/35 bg-[#081733]/75 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#EBD399]/90 transition hover:border-[#D4AF5A]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/40 bg-theme-card/90 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#EBD399] transition hover:border-[#D4AF5A]"
             >
               <Radio className="h-3 w-3 text-[#D4AF5A]" />
               <span>{previewLive ? t.livePreviewOff : t.livePreviewOn}</span>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WEDDING_CONFIG } from './data/weddingConfig';
 import { I18N, LANGS } from './data/translations';
+import { applyThemeToDocument, pickNextWeddingTheme } from './data/themes';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import ParticleCanvas from './components/ParticleCanvas';
 import FloatingControls from './components/FloatingControls';
@@ -19,7 +20,12 @@ import VenueSection from './components/VenueSection';
 import ClosingSection from './components/ClosingSection';
 import { CinemaBackdrop, Cinematic3DFrame } from './components/Cinematic3DFrame';
 
+const INITIAL_THEME = pickNextWeddingTheme();
+applyThemeToDocument(INITIAL_THEME);
+
 export default function App() {
+  const [theme] = useState(INITIAL_THEME);
+
   const [lang, setLang] = useState(() => {
     try {
       const saved = localStorage.getItem('wl');
@@ -55,6 +61,10 @@ export default function App() {
   const t = I18N[lang] || I18N.en;
 
   useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
+  useEffect(() => {
     document.documentElement.lang = LANGS[lang]?.htmlLang || 'en';
     try {
       localStorage.setItem('wl', lang);
@@ -88,45 +98,38 @@ export default function App() {
     setShowIntro(true);
   }, []);
 
-  const handlePushpanjali = useCallback(
-    (coords = {}) => {
-      setBlessCount((c) => {
-        const next = c + 1;
-        try {
-          localStorage.setItem('wed_bless_count', String(next));
-        } catch {}
-        return next;
-      });
-      setPushpanjaliOpen(true);
-      window.dispatchEvent(
-        new CustomEvent('wedding-burst', {
-          detail: {
-            shower: true,
-            count: 68,
-            x: coords.x,
-            y: coords.y,
-          },
-        })
-      );
-    },
-    []
-  );
+  const handlePushpanjali = useCallback((coords = {}) => {
+    setBlessCount((c) => {
+      const next = c + 1;
+      try {
+        localStorage.setItem('wed_bless_count', String(next));
+      } catch {}
+      return next;
+    });
+    setPushpanjaliOpen(true);
+    window.dispatchEvent(
+      new CustomEvent('wedding-burst', {
+        detail: {
+          shower: true,
+          count: 68,
+          x: coords.x,
+          y: coords.y,
+        },
+      })
+    );
+  }, []);
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#040B1A] text-[#FBF7EE]">
-      {/* Dedicated Mobile-Phone-Screen Stage (max-w-[440px] centered on desktop) */}
-      <div className="sapphire-surface relative mx-auto min-h-[100dvh] w-full max-w-[440px] overflow-x-clip shadow-[0_0_95px_rgba(0,0,0,0.85)] md:border-x md:border-[#D4AF5A]/25">
-        {/* Scroll-Driven 3D Temple & Video-Style Parallax Backdrop */}
+    <div className="min-h-[100dvh] w-full bg-theme-outer text-[#FBF7EE]">
+      {/* Dedicated Mobile-Phone-Screen Stage */}
+      <div className="royal-surface relative mx-auto min-h-[100dvh] w-full max-w-[440px] overflow-x-clip shadow-[0_0_95px_rgba(0,0,0,0.85)] md:border-x md:border-[#D4AF5A]/25">
         <CinemaBackdrop />
-
-        {/* Ambient Gold Stardust + Pushpanjali Petals */}
         <ParticleCanvas />
 
         {showIntro && (
           <IntroGate guestName={guestName} t={t} onUnveil={handleUnveil} />
         )}
 
-        {/* Top-Edge Speaker Icon & Language Switcher */}
         <FloatingControls
           visible={!showIntro}
           isPlaying={isPlaying}
@@ -177,7 +180,6 @@ export default function App() {
           />
         </main>
 
-        {/* Pushpanjali Spotlight Modal displaying Pavan & Shalini under Flower Shower */}
         <PushpanjaliOverlay
           open={pushpanjaliOpen}
           count={blessCount}
@@ -186,14 +188,13 @@ export default function App() {
           t={t}
         />
 
-        {/* Toast Notification */}
         <AnimatePresence>
           {toastMsg && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
-              className="fixed bottom-8 left-1/2 z-[90] w-[90%] max-w-[380px] -translate-x-1/2 rounded-2xl border border-[#D4AF5A]/60 bg-[#07142B]/95 px-4 py-2.5 text-center text-xs font-medium leading-snug text-[#F7E7B7] shadow-2xl backdrop-blur-md"
+              className="fixed bottom-8 left-1/2 z-[90] w-[90%] max-w-[380px] -translate-x-1/2 rounded-2xl border border-[#D4AF5A]/60 bg-theme-surface/95 px-4 py-2.5 text-center text-xs font-medium leading-snug text-[#F7E7B7] shadow-2xl backdrop-blur-md"
             >
               {toastMsg}
             </motion.div>

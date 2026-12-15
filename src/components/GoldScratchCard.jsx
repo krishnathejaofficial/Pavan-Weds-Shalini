@@ -170,8 +170,8 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
   return (
     <div className="mx-auto w-full max-w-[330px]">
       {/* Ornate Temple-Arch Gold Framed Scratch Plaque */}
-      <div className="relative overflow-hidden rounded-t-[170px] rounded-b-[28px] border-2 border-[#D4AF5A]/85 bg-gradient-to-b from-[#132E5E] via-[#0A1B3D] to-[#050E20] p-2 shadow-[0_26px_60px_rgba(0,0,0,0.7)]">
-        <div className="relative h-[340px] overflow-hidden rounded-t-[160px] rounded-b-[20px] border border-[#D4AF5A]/50 bg-[#07142B]">
+      <div className="relative overflow-hidden rounded-t-[170px] rounded-b-[28px] border-2 border-[#D4AF5A]/85 bg-gradient-to-b from-theme-elevated via-theme-card to-theme-deep p-2 shadow-[0_26px_60px_rgba(0,0,0,0.7)]">
+        <div className="relative h-[340px] overflow-hidden rounded-t-[160px] rounded-b-[20px] border border-[#D4AF5A]/50 bg-theme-surface">
           {/* Underlying Revealed Royal Date Card */}
           <div className="flex h-full flex-col items-center justify-center px-5 pt-6 text-center">
             <img
@@ -245,7 +245,7 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
               setRevealed(true);
               onRevealed?.();
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-[#0B1C3D]/85 px-4 py-1.5 text-[11px] font-medium text-[#F7E7B7] transition hover:border-[#D4AF5A]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-theme-card/90 px-4 py-1.5 text-[11px] font-medium text-[#F7E7B7] transition hover:border-[#D4AF5A]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#D4AF5A]" />
             <span>{t.tapRevealDate}</span>
@@ -254,7 +254,7 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
           <button
             type="button"
             onClick={resetScratch}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/40 bg-[#0B1C3D]/85 px-4 py-1.5 text-[11px] font-medium text-[#EBD399] transition hover:border-[#D4AF5A]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/40 bg-theme-card/90 px-4 py-1.5 text-[11px] font-medium text-[#EBD399] transition hover:border-[#D4AF5A]"
           >
             <RotateCcw className="h-3 w-3 text-[#D4AF5A]" />
             <span>{t.scratchAgain}</span>

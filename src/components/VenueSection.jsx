@@ -36,7 +36,7 @@ export default function VenueSection({ t, onToast }) {
       >
         <Tilt3DCard
           maxTilt={5}
-          className="overflow-hidden rounded-3xl border border-[#D4AF5A]/55 bg-gradient-to-b from-[#0F244D]/90 to-[#061124]/95 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-md"
+          className="overflow-hidden rounded-3xl border border-[#D4AF5A]/60 bg-theme-card/95 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/10 backdrop-blur-md"
         >
           {/* Architectural Venue Banner */}
           <a
@@ -44,17 +44,17 @@ export default function VenueSection({ t, onToast }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t.dir}
-            className="group relative block h-48 overflow-hidden rounded-2xl border border-[#D4AF5A]/45 bg-[#050E20]"
+            className="group relative block h-48 overflow-hidden rounded-2xl border border-[#D4AF5A]/45 bg-theme-deep"
           >
             <img
               src={WEDDING_CONFIG.images.mandapPalace}
               alt={WEDDING_CONFIG.venueName}
               className="h-full w-full object-cover opacity-50 transition duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#050E20] via-[#07142B]/50 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-theme-deep via-theme-surface/55 to-transparent" />
 
             <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF5A] bg-[#07142B]/90 text-[#F7E7B7] shadow-xl">
+              <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF5A] bg-theme-surface/90 text-[#F7E7B7] shadow-xl">
                 <span className="absolute inset-0 animate-ping rounded-full bg-[#D4AF5A]/25" />
                 <MapPin className="relative h-5 w-5 text-[#F7E7B7]" />
               </div>
@@ -79,7 +79,7 @@ export default function VenueSection({ t, onToast }) {
               href={WEDDING_CONFIG.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-shimmer inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-[#0F244D] via-[#1B3D7A] to-[#0F244D] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] text-[#F7E7B7] shadow-lg"
+              className="btn-shimmer inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-theme-elevated via-theme-accent to-theme-elevated px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] text-[#F7E7B7] shadow-lg"
             >
               <MapPin className="h-3.5 w-3.5" />
               <span>{t.dir}</span>
@@ -103,13 +103,13 @@ export default function VenueSection({ t, onToast }) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.65, delay: 0.1 }}
-        className="mt-6 rounded-3xl border border-[#D4AF5A]/45 bg-[#081733]/90 p-5 shadow-xl"
+        className="mt-6 rounded-3xl border border-[#D4AF5A]/50 bg-theme-card/95 p-5 shadow-xl ring-1 ring-inset ring-white/10"
       >
         <div className="mb-4 text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D4AF5A]">
             {t.travelTitle}
           </p>
-          <p className="mt-1 text-xs text-[#FBF7EE]/75">{t.travelSub}</p>
+          <p className="mt-1 text-xs text-[#FBF7EE]/85">{t.travelSub}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -118,7 +118,7 @@ export default function VenueSection({ t, onToast }) {
             return (
               <div
                 key={hub.id}
-                className="rounded-2xl border border-[#D4AF5A]/25 bg-[#061124]/85 p-3"
+                className="rounded-2xl border border-[#D4AF5A]/25 bg-theme-deep/90 p-3"
               >
                 <div className="flex items-center gap-1.5 text-[#D4AF5A]">
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -129,13 +129,13 @@ export default function VenueSection({ t, onToast }) {
                 <p className="mt-1.5 font-serif text-sm font-semibold text-[#F7E7B7]">
                   {hub.dist} · {hub.time}
                 </p>
-                <p className="mt-0.5 text-[10px] text-[#EBD399]/75">{hub.route}</p>
+                <p className="mt-0.5 text-[10px] text-[#EBD399]/80">{hub.route}</p>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-3.5 flex items-start gap-2 rounded-2xl border border-[#D4AF5A]/25 bg-[#061124]/70 p-3 text-[11px] leading-relaxed text-[#EBD399]/85">
+        <div className="mt-3.5 flex items-start gap-2 rounded-2xl border border-[#D4AF5A]/25 bg-theme-deep/75 p-3 text-[11px] leading-relaxed text-[#EBD399]/90">
           <Car className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF5A]" />
           <span>{t.parkingNote}</span>
         </div>

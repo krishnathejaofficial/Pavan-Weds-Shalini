@@ -17,8 +17,8 @@ export default function HeroSection({ t, unveiled }) {
       id="hero"
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-5 pb-10 pt-24 text-center"
     >
-      {/* Subtle translucent atmospheric scrim letting 3D CinemaBackdrop shine through */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#061124]/70 via-[#07142B]/55 to-transparent" />
+      {/* Subtle translucent atmospheric scrim keeping Hero text crisp */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-theme-outer/75 via-theme-deep/70 to-transparent" />
 
       {/* Real Jasmine, Marigold & Rose Toran Garland at Top */}
       <TempleToranStrip />
@@ -28,7 +28,7 @@ export default function HeroSection({ t, unveiled }) {
         {/* Ganesha Crest Badge */}
         <motion.div
           {...(unveiled ? fadeUp(0.1) : {})}
-          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D4AF5A]/45 bg-[#0B1C3D]/90 px-3.5 py-1.5 shadow-lg backdrop-blur-sm"
+          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D4AF5A]/45 bg-theme-card/90 px-3.5 py-1.5 shadow-lg backdrop-blur-sm"
         >
           <img
             src={WEDDING_CONFIG.images.royalCrest}
@@ -52,7 +52,7 @@ export default function HeroSection({ t, unveiled }) {
           </div>
 
           <Tilt3DCard maxTilt={7} className="rounded-t-[160px] rounded-b-3xl">
-            <div className="relative overflow-hidden rounded-t-[160px] rounded-b-3xl border-2 border-[#D4AF5A]/75 bg-[#050E20] p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.7)]">
+            <div className="relative overflow-hidden rounded-t-[160px] rounded-b-3xl border-2 border-[#D4AF5A]/75 bg-theme-deep p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.7)]">
               <div className="relative aspect-[5/4] overflow-hidden rounded-t-[152px] rounded-b-2xl border border-[#D4AF5A]/35">
                 <motion.img
                   src={WEDDING_CONFIG.heroPhoto}
@@ -62,9 +62,9 @@ export default function HeroSection({ t, unveiled }) {
                   transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
                   className="h-full w-full object-cover object-[48%_22%]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061124]/75 via-transparent to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-theme-outer/75 via-transparent to-transparent" />
                 <div className="pointer-events-none absolute bottom-2.5 left-0 right-0 flex justify-center px-2">
-                  <span className="whitespace-nowrap rounded-full border border-[#D4AF5A]/55 bg-[#07142B]/85 px-3.5 py-1 font-serif text-xs tracking-[0.14em] text-[#F7E7B7] backdrop-blur-sm">
+                  <span className="whitespace-nowrap rounded-full border border-[#D4AF5A]/55 bg-theme-surface/90 px-3.5 py-1 font-serif text-xs tracking-[0.14em] text-[#F7E7B7] backdrop-blur-sm">
                     Pavan &amp; Shalini
                   </span>
                 </div>
@@ -85,9 +85,9 @@ export default function HeroSection({ t, unveiled }) {
           <h1 className="gold-foil font-serif text-[clamp(1.65rem,6.8vw,2.15rem)] font-semibold leading-tight tracking-wide">
             {t.gname}
           </h1>
-          <p className="mt-1 text-xs text-[#FBF7EE]/75">
-            <span className="uppercase tracking-wider text-[#D4AF5A]/90">{t.son} </span>
-            <span className="font-serif text-sm italic text-[#F7E7B7]">{t.gpar}</span>
+          <p className="mt-1 text-xs text-[#FBF7EE]/90">
+            <span className="uppercase tracking-wider text-[#EBD399]">{t.son} </span>
+            <span className="font-serif text-sm italic text-[#FFF3CA]">{t.gpar}</span>
           </p>
         </motion.div>
 
@@ -95,18 +95,18 @@ export default function HeroSection({ t, unveiled }) {
           {...(unveiled ? fadeUp(0.45) : {})}
           className="my-2 flex w-40 items-center justify-center gap-3"
         >
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF5A]/60" />
-          <span className="font-serif text-2xl italic text-[#D4AF5A]">&amp;</span>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF5A]/60" />
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF5A]/70" />
+          <span className="font-serif text-2xl italic text-[#F5DFA0]">&amp;</span>
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF5A]/70" />
         </motion.div>
 
         <motion.div {...(unveiled ? fadeUp(0.54) : {})}>
           <h2 className="gold-foil font-serif text-[clamp(1.65rem,6.8vw,2.15rem)] font-semibold leading-tight tracking-wide">
             {t.bname}
           </h2>
-          <p className="mt-1 text-xs text-[#FBF7EE]/75">
-            <span className="uppercase tracking-wider text-[#D4AF5A]/90">{t.dau} </span>
-            <span className="font-serif text-sm italic text-[#F7E7B7]">{t.bpar}</span>
+          <p className="mt-1 text-xs text-[#FBF7EE]/90">
+            <span className="uppercase tracking-wider text-[#EBD399]">{t.dau} </span>
+            <span className="font-serif text-sm italic text-[#FFF3CA]">{t.bpar}</span>
           </p>
         </motion.div>
 
@@ -114,7 +114,7 @@ export default function HeroSection({ t, unveiled }) {
 
         <motion.p
           {...(unveiled ? fadeUp(0.64) : {})}
-          className="max-w-xs text-xs leading-relaxed text-[#FBF7EE]/85"
+          className="max-w-xs text-xs leading-relaxed text-[#FBF7EE]/95"
         >
           {t.invite}
         </motion.p>
@@ -123,11 +123,11 @@ export default function HeroSection({ t, unveiled }) {
           {...(unveiled ? fadeUp(0.74) : {})}
           className="mt-4 flex flex-wrap items-center justify-center gap-2"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-[#0B1C3D]/90 px-3 py-1.5 text-[11px] font-medium text-[#F7E7B7]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-theme-card/90 px-3 py-1.5 text-[11px] font-medium text-[#F7E7B7]">
             <Calendar className="h-3.5 w-3.5 text-[#D4AF5A]" />
             25 – 26 Feb 2027
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-[#0B1C3D]/90 px-3 py-1.5 text-[11px] font-medium text-[#F7E7B7]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/45 bg-theme-card/90 px-3 py-1.5 text-[11px] font-medium text-[#F7E7B7]">
             <MapPin className="h-3.5 w-3.5 text-[#D4AF5A]" />
             {WEDDING_CONFIG.venueName}
           </span>

@@ -79,7 +79,7 @@ export default function StorySection({ t }) {
               type="button"
               onClick={() => setLightboxIdx(idx)}
               whileTap={{ scale: 0.98 }}
-              className="group relative w-[275px] shrink-0 snap-center overflow-hidden rounded-3xl border border-[#D4AF5A]/50 bg-[#050E20] text-left shadow-[0_18px_45px_rgba(0,0,0,0.6)] focus:outline-none"
+              className="group relative w-[275px] shrink-0 snap-center overflow-hidden rounded-3xl border border-[#D4AF5A]/50 bg-theme-deep text-left shadow-[0_18px_45px_rgba(0,0,0,0.6)] focus:outline-none"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden">
                 <img
@@ -89,9 +89,9 @@ export default function StorySection({ t }) {
                   style={{ objectPosition: photo.pos }}
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050E20] via-[#050E20]/15 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-theme-deep via-theme-deep/15 to-transparent" />
 
-                <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-[#07142B]/80 text-[#F7E7B7] backdrop-blur-md">
+                <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-theme-surface/85 text-[#F7E7B7] backdrop-blur-md">
                   <Expand className="h-3.5 w-3.5" />
                 </span>
 
@@ -128,7 +128,7 @@ export default function StorySection({ t }) {
             type="button"
             onClick={handleShuffle}
             aria-label="Shuffle photos"
-            className="inline-flex items-center gap-1 rounded-full border border-[#D4AF5A]/45 bg-[#07142B]/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#EBD399] transition hover:border-[#D4AF5A] active:scale-95"
+            className="inline-flex items-center gap-1 rounded-full border border-[#D4AF5A]/45 bg-theme-surface/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#EBD399] transition hover:border-[#D4AF5A] active:scale-95"
           >
             <Shuffle className="h-3 w-3 text-[#D4AF5A]" />
             <span>{t.shuffleBtn || 'Shuffle'}</span>
@@ -152,7 +152,7 @@ export default function StorySection({ t }) {
               type="button"
               onClick={() => setLightboxIdx(null)}
               aria-label="Close"
-              className="absolute right-4 top-[max(16px,env(safe-area-inset-top))] z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-[#07142B]/85 text-[#F7E7B7]"
+              className="absolute right-4 top-[max(16px,env(safe-area-inset-top))] z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-theme-surface/90 text-[#F7E7B7]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -161,7 +161,7 @@ export default function StorySection({ t }) {
               onClick={(e) => e.stopPropagation()}
               className="relative flex max-h-[86dvh] w-full max-w-md flex-col items-center"
             >
-              <div className="relative overflow-hidden rounded-2xl border border-[#D4AF5A]/50 bg-[#050E20] shadow-2xl">
+              <div className="relative overflow-hidden rounded-2xl border border-[#D4AF5A]/50 bg-theme-deep shadow-2xl">
                 <img
                   src={photos[lightboxIdx].src}
                   alt={t.cap[photos[lightboxIdx].captionIdx ?? lightboxIdx] || ''}
@@ -173,7 +173,7 @@ export default function StorySection({ t }) {
                 <button
                   type="button"
                   onClick={() => setLightboxIdx((lightboxIdx - 1 + photos.length) % photos.length)}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-[#07142B] text-[#F7E7B7]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-theme-surface text-[#F7E7B7]"
                   aria-label="Previous"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -191,7 +191,7 @@ export default function StorySection({ t }) {
                 <button
                   type="button"
                   onClick={() => setLightboxIdx((lightboxIdx + 1) % photos.length)}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-[#07142B] text-[#F7E7B7]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF5A]/50 bg-theme-surface text-[#F7E7B7]"
                   aria-label="Next"
                 >
                   <ChevronRight className="h-5 w-5" />

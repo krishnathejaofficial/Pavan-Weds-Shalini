@@ -41,18 +41,18 @@ export default function EventsSection({ lang, t }) {
             >
               <Tilt3DCard
                 maxTilt={6}
-                className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-3xl border border-[#D4AF5A]/55 bg-[#050E20] shadow-[0_22px_55px_rgba(0,0,0,0.65)]"
+                className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-3xl border border-[#D4AF5A]/55 bg-theme-deep shadow-[0_22px_55px_rgba(0,0,0,0.65)]"
               >
                 <img
                   src={ev.image}
                   alt={t[`e_${ev.id}`]}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105"
                 />
-                <div className={`absolute inset-0 bg-gradient-to-b ${ev.accent}`} />
-                <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-[#D4AF5A]/35" />
+                <div className="absolute inset-0 bg-gradient-to-b from-theme-outer/35 via-theme-deep/75 to-theme-outer/98" />
+                <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-[#D4AF5A]/45" />
 
                 {/* Clean Top Icon Badge */}
-                <div className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF5A]/65 bg-[#07142B]/85 text-[#F7E7B7] shadow-lg backdrop-blur-md">
+                <div className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF5A]/65 bg-theme-surface/90 text-[#F7E7B7] shadow-lg backdrop-blur-md">
                   <Icon className="h-4 w-4" />
                 </div>
 
@@ -67,18 +67,18 @@ export default function EventsSection({ lang, t }) {
                     {t[`e_${ev.id}`]}
                   </h3>
 
-                  <div className="mt-3.5 space-y-2 border-t border-[#D4AF5A]/30 pt-3.5 text-xs text-[#FBF7EE]/90">
+                  <div className="mt-3.5 space-y-2 border-t border-[#D4AF5A]/35 pt-3.5 text-xs text-[#FBF7EE]">
                     <p className="flex items-center gap-2.5">
-                      <Calendar className="h-4 w-4 shrink-0 text-[#D4AF5A]" />
+                      <Calendar className="h-4 w-4 shrink-0 text-[#F5DFA0]" />
                       <span className="font-medium">{dateLabel}</span>
                     </p>
                     <p className="flex items-center gap-2.5">
-                      <Clock className="h-4 w-4 shrink-0 text-[#D4AF5A]" />
+                      <Clock className="h-4 w-4 shrink-0 text-[#F5DFA0]" />
                       <span>{timeLabel}</span>
                     </p>
                     <p className="flex items-center gap-2.5">
-                      <MapPin className="h-4 w-4 shrink-0 text-[#D4AF5A]" />
-                      <span className="text-[#EBD399]">{ev.place}</span>
+                      <MapPin className="h-4 w-4 shrink-0 text-[#F5DFA0]" />
+                      <span className="text-[#FFF2C2]">{ev.place}</span>
                     </p>
                   </div>
                 </div>

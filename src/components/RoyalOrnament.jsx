@@ -22,7 +22,7 @@ export function SectionHeader({ eyebrow, title, subtitle }) {
       className="mx-auto mb-7 max-w-sm text-center"
     >
       {eyebrow && (
-        <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.26em] text-[#D4AF5A]">
+        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#EBD399]">
           {eyebrow}
         </p>
       )}
@@ -31,7 +31,7 @@ export function SectionHeader({ eyebrow, title, subtitle }) {
       </h2>
       <GoldDivider className="my-3" />
       {subtitle && (
-        <p className="mx-auto text-xs leading-relaxed text-[#FBF7EE]/75">
+        <p className="mx-auto text-xs leading-relaxed text-[#FBF7EE]/90">
           {subtitle}
         </p>
       )}

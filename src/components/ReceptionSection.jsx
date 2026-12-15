@@ -25,21 +25,21 @@ export default function ReceptionSection({ lang, t }) {
       >
         <Tilt3DCard
           maxTilt={6}
-          className="relative overflow-hidden rounded-[28px] border border-[#D4AF5A]/65 bg-[#061124] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+          className="relative overflow-hidden rounded-[28px] border border-[#D4AF5A]/65 bg-theme-card shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
         >
           <img
             src={WEDDING_CONFIG.images.receptionPalace}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-30"
+            className="absolute inset-0 h-full w-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#07142B]/75 via-[#0B1C3D]/85 to-[#050D1E]/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-theme-surface/88 via-theme-card/92 to-theme-outer/98" />
 
           {/* Inner Double Gold Border */}
           <div className="pointer-events-none absolute inset-3 rounded-[20px] border border-[#D4AF5A]/45" />
           <div className="pointer-events-none absolute inset-[18px] rounded-[16px] border border-[#D4AF5A]/20" />
 
           <div className="relative z-10 px-6 py-11 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/50 bg-[#07142B]/90 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#D4AF5A]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/50 bg-theme-surface/90 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#D4AF5A]">
               <Sparkles className="h-3 w-3" />
               {t.rcpBadge}
             </span>

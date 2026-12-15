@@ -52,7 +52,7 @@ export default function FloatingControls({
             type="button"
             onClick={onToggleMusic}
             aria-label={isPlaying ? 'Mute music' : 'Play music'}
-            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF5A]/55 bg-[#07142B]/85 text-[#F7E7B7] shadow-lg shadow-black/50 backdrop-blur-md transition hover:border-[#D4AF5A] active:scale-90"
+            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF5A]/55 bg-theme-surface/90 text-[#F7E7B7] shadow-lg shadow-black/50 backdrop-blur-md transition hover:border-[#D4AF5A] active:scale-90"
           >
             {isPlaying ? (
               <Volume2 className="h-4 w-4 text-[#F7E7B7]" />
@@ -70,7 +70,7 @@ export default function FloatingControls({
                 setMenuOpen((o) => !o);
               }}
               aria-label="Select Language"
-              className="flex h-9 items-center gap-1.5 rounded-full border border-[#D4AF5A]/55 bg-[#07142B]/85 px-3 text-xs font-medium text-[#F7E7B7] shadow-lg shadow-black/50 backdrop-blur-md transition hover:border-[#D4AF5A] active:scale-95"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-[#D4AF5A]/55 bg-theme-surface/90 px-3 text-xs font-medium text-[#F7E7B7] shadow-lg shadow-black/50 backdrop-blur-md transition hover:border-[#D4AF5A] active:scale-95"
             >
               <Globe className="h-3.5 w-3.5 text-[#D4AF5A]" />
               <span>{LANGS[lang]?.short || 'EN'}</span>
@@ -83,7 +83,7 @@ export default function FloatingControls({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute right-0 mt-2 w-36 overflow-hidden rounded-2xl border border-[#D4AF5A]/55 bg-[#07142B]/95 p-1.5 shadow-2xl shadow-black/75 backdrop-blur-xl"
+                  className="absolute right-0 mt-2 w-36 overflow-hidden rounded-2xl border border-[#D4AF5A]/55 bg-theme-surface/95 p-1.5 shadow-2xl shadow-black/75 backdrop-blur-xl"
                 >
                   {Object.entries(LANGS).map(([code, meta]) => {
                     const active = code === lang;

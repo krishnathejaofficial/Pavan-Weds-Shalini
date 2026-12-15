@@ -15,7 +15,7 @@ export default function PatrikaSection({ t }) {
         subtitle={t.patrikaSub}
       />
 
-      <div className="relative rounded-3xl border border-[#D4AF5A]/45 bg-gradient-to-b from-[#0F244D]/85 to-[#061124]/95 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+      <div className="relative rounded-3xl border border-[#D4AF5A]/55 bg-theme-card/95 p-5 shadow-[0_22px_55px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/10">
         {/* Vertical Gold Timeline Spine */}
         <div className="relative space-y-3 pl-6">
           <span
@@ -40,7 +40,7 @@ export default function PatrikaSection({ t }) {
                   className={`absolute -left-6 top-3.5 h-3.5 w-3.5 rounded-full border-2 transition ${
                     isOpen
                       ? 'border-[#F7E7B7] bg-[#D4AF5A] shadow-[0_0_10px_rgba(212,175,90,0.8)]'
-                      : 'border-[#D4AF5A]/70 bg-[#07142B]'
+                      : 'border-[#D4AF5A]/70 bg-theme-surface'
                   }`}
                 />
 
@@ -49,8 +49,8 @@ export default function PatrikaSection({ t }) {
                   onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                   className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
                     isOpen
-                      ? 'border-[#D4AF5A]/70 bg-[#142D5E]/80 shadow-md'
-                      : 'border-[#D4AF5A]/20 bg-[#081733]/65 hover:border-[#D4AF5A]/45'
+                      ? 'border-[#D4AF5A]/70 bg-theme-elevated/90 shadow-md'
+                      : 'border-[#D4AF5A]/25 bg-theme-surface/75 hover:border-[#D4AF5A]/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">

@@ -2,17 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --t-outer: 4 11 26;
+  --t-deep: 5 14 32;
+  --t-surface: 7 20 43;
+  --t-card: 8 21 48;
+  --t-elevated: 15 36 77;
+  --t-accent: 27 61 122;
+  --t-glow: 28 65 130;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #040b1a;
+    background-color: rgb(var(--t-outer));
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, sans-serif;
-    background-color: #040b1a;
+    background-color: rgb(var(--t-outer));
     color: #fbf7ee;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
@@ -21,18 +31,19 @@
 
 /* Luxury Champagne Gold Foil Gradient Text */
 .gold-foil {
-  background: linear-gradient(135deg, #fff4cc 0%, #ebd082 34%, #c99834 56%, #f8e9b4 78%, #b38226 100%);
+  background: linear-gradient(135deg, #fff9e2 0%, #f5df9c 36%, #dfb555 58%, #fff1bf 80%, #cfa142 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
 }
 
-/* Royal Midnight Sapphire Surface */
-.sapphire-surface {
+/* Dynamic Royal Surface driven by active theme CSS vars */
+.royal-surface {
   background:
-    radial-gradient(circle at 50% 15%, rgba(28, 65, 130, 0.34), transparent 56%),
-    radial-gradient(circle at 80% 80%, rgba(212, 175, 90, 0.08), transparent 50%),
-    linear-gradient(180deg, #0b1c3d 0%, #07142b 52%, #050d1e 100%);
+    radial-gradient(circle at 50% 14%, rgb(var(--t-glow) / 0.28), transparent 56%),
+    radial-gradient(circle at 80% 80%, rgba(212, 175, 90, 0.05), transparent 50%),
+    linear-gradient(180deg, rgb(var(--t-surface)) 0%, rgb(var(--t-deep)) 52%, rgb(var(--t-outer)) 100%);
 }
 
 /* Animated shimmer sweep on luxury CTA buttons */

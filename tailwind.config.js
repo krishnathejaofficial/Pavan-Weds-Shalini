@@ -4,12 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        royal: {
-          DEFAULT: '#0B1C3D',
-          deep: '#061124',
-          outer: '#040B1A',
-          card: '#0F244D',
-          light: '#17346B',
+        theme: {
+          outer: 'rgb(var(--t-outer) / <alpha-value>)',
+          deep: 'rgb(var(--t-deep) / <alpha-value>)',
+          surface: 'rgb(var(--t-surface) / <alpha-value>)',
+          card: 'rgb(var(--t-card) / <alpha-value>)',
+          elevated: 'rgb(var(--t-elevated) / <alpha-value>)',
+          accent: 'rgb(var(--t-accent) / <alpha-value>)',
+          glow: 'rgb(var(--t-glow) / <alpha-value>)',
         },
         gold: {
           DEFAULT: '#D4AF5A',

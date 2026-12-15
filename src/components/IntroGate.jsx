@@ -8,22 +8,21 @@ function GoldenDoorCarving({ side }) {
   const isLeft = side === 'left';
   return (
     <div
-      className={`relative h-full w-full overflow-hidden border-[#D4AF5A]/80 bg-[#050E20] ${
+      className={`relative h-full w-full overflow-hidden border-[#D4AF5A]/80 bg-theme-deep ${
         isLeft
           ? 'border-r border-[#D4AF5A]/60 shadow-[inset_-14px_0_32px_rgba(0,0,0,0.7)]'
           : 'border-l border-[#D4AF5A]/60 shadow-[inset_14px_0_32px_rgba(0,0,0,0.7)]'
       }`}
     >
-      {/* Photorealistic South Indian Garbhagriha Golden Temple Doors split cleanly at center seam */}
       <img
         src={WEDDING_CONFIG.images.templeDoors}
         alt=""
-        className={`pointer-events-none absolute top-0 h-full w-[200%] max-w-none object-cover ${
+        className={`pointer-events-none absolute top-0 h-full w-[200%] max-w-none object-cover opacity-85 ${
           isLeft ? 'left-0' : '-left-full'
         }`}
       />
-      {/* Subtle royal sapphire & candlelight vignette so the center seal & typography remain crisp */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,14,32,0.58)_0%,rgba(5,14,32,0.32)_55%,rgba(5,14,32,0.62)_100%)]" />
+      <div className="absolute inset-0 bg-theme-outer/55 mix-blend-color" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgb(var(--t-outer)/0.78)_0%,rgb(var(--t-deep)/0.48)_55%,rgb(var(--t-outer)/0.72)_100%)]" />
       <div className="pointer-events-none absolute inset-0 border-y border-[#D4AF5A]/30" />
     </div>
   );
@@ -112,7 +111,7 @@ export default function IntroGate({ guestName, t, onUnveil }) {
         initial={{ opacity: 1 }}
         animate={{ opacity: opening ? 0 : 1 }}
         transition={{ duration: 0.9, delay: opening ? 1.05 : 0, ease: 'easeInOut' }}
-        className={`fixed left-1/2 top-0 z-50 flex h-[100dvh] w-full max-w-[440px] -translate-x-1/2 items-center justify-center overflow-hidden bg-[#050E20] ${
+        className={`fixed left-1/2 top-0 z-50 flex h-[100dvh] w-full max-w-[440px] -translate-x-1/2 items-center justify-center overflow-hidden bg-theme-deep ${
           opening ? 'pointer-events-none' : ''
         }`}
         style={{ perspective: '1400px' }}
@@ -244,7 +243,7 @@ export default function IntroGate({ guestName, t, onUnveil }) {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 rounded-full border border-[#D4AF5A]/50 bg-[#07142B]/85 px-5 py-1.5 backdrop-blur-md"
+            className="mt-4 rounded-full border border-[#D4AF5A]/50 bg-theme-surface/90 px-5 py-1.5 backdrop-blur-md"
           >
             {guestName ? (
               <>
@@ -271,7 +270,7 @@ export default function IntroGate({ guestName, t, onUnveil }) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileTap={{ scale: 0.96 }}
-                className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-[#0F244D] via-[#1B3D7A] to-[#0F244D] px-6 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F7E7B7] shadow-[0_8px_28px_rgba(0,0,0,0.6)]"
+                className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-theme-elevated via-theme-accent to-theme-elevated px-6 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F7E7B7] shadow-[0_8px_28px_rgba(0,0,0,0.6)]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#F7E7B7]" />
                 <span>{t.tap}</span>
