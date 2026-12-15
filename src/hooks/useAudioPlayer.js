@@ -134,5 +134,15 @@ export function useAudioPlayer(songUrl, targetVolume = 0.55) {
     }
   }, [fadeTo, targetVolume]);
 
-  return { isPlaying, startMusic, toggleMusic };
+  const pauseMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !playingRef.current) return;
+    clearTimeout(pauseTimerRef.current);
+    playingRef.current = false;
+    setIsPlaying(false);
+    fadeTo(0, 0.5);
+    pauseTimerRef.current = setTimeout(() => audio.pause(), 550);
+  }, [fadeTo]);
+
+  return { isPlaying, startMusic, toggleMusic, pauseMusic };
 }

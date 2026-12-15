@@ -18,13 +18,21 @@ export const WEDDING_CONFIG = {
   images: {
     royalCrest: '/images/royal-crest-blue.jpg',
     templeDoors: '/images/temple-golden-doors.jpg',
+    tirumalaTemple: '/images/mandap-palace.jpg', // Replace with /images/tirumala-temple.jpg when generated
     stationeryBg: '/images/stationery-bg.jpg',
     mandapPalace: '/images/mandap-palace.jpg',
     receptionPalace: '/images/reception-palace.jpg',
     sacredMandala: '/images/sacred-mandala-blue.jpg',
     kalashBlessings: '/images/kalash-blessings-blue.jpg',
     floralGarland: '/images/floral-garland-blue.jpg',
+    flowerSprites: [
+      '/images/petals/crimson-rose.png',
+      '/images/petals/blush-rose.png',
+      '/images/petals/jasmine.png',
+      '/images/petals/marigold.png',
+    ],
   },
+  youtubeVideoId: 'V-BvRhfPBN0',
   // Festivities: toggle `on: true/false` to show or hide any ceremony card
   events: [
     {
@@ -80,15 +88,14 @@ export const WEDDING_CONFIG = {
     { id: 'gpd', iconName: 'Train', dist: '~24 km', time: '35 min', route: 'Nearest major rail hub' },
     { id: 'mas', iconName: 'Train', dist: '~64 km', time: '1 hr 35 min', route: 'Chennai Central · NH16' },
   ],
-  // Engagement / Story gallery
+  // Story gallery: p1–p7 (p8 removed; shuffled automatically on each visit)
   photos: [
-    { src: '/assets/photos/p1.jpg', pos: '42% 35%', orientation: 'landscape' },
-    { src: '/assets/photos/p2.jpg', pos: '50% 25%', orientation: 'portrait' },
-    { src: '/assets/photos/p3.jpg', pos: '50% 22%', orientation: 'portrait' },
-    { src: '/assets/photos/p4.jpg', pos: '52% 40%', orientation: 'landscape' },
-    { src: '/assets/photos/p5.jpg', pos: '50% 35%', orientation: 'portrait' },
-    { src: '/assets/photos/p6.jpg', pos: '55% 40%', orientation: 'landscape' },
-    { src: '/assets/photos/p7.jpg', pos: '50% 45%', orientation: 'portrait' },
-    { src: '/assets/photos/p8.jpg', pos: '50% 25%', orientation: 'portrait' },
+    { src: '/assets/photos/p1.jpg', pos: '42% 35%', orientation: 'landscape', captionIdx: 0 },
+    { src: '/assets/photos/p2.jpg', pos: '50% 25%', orientation: 'portrait', captionIdx: 1 },
+    { src: '/assets/photos/p3.jpg', pos: '50% 20%', orientation: 'portrait', captionIdx: 2 },
+    { src: '/assets/photos/p4.jpg', pos: '52% 35%', orientation: 'landscape', captionIdx: 3 },
+    { src: '/assets/photos/p5.jpg', pos: '50% 30%', orientation: 'portrait', captionIdx: 4 },
+    { src: '/assets/photos/p6.jpg', pos: '52% 35%', orientation: 'landscape', captionIdx: 5 },
+    { src: '/assets/photos/p7.jpg', pos: '50% 35%', orientation: 'portrait', captionIdx: 6 },
   ],
 };

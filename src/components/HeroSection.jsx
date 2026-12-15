@@ -17,15 +17,8 @@ export default function HeroSection({ t, unveiled }) {
       id="hero"
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-5 pb-10 pt-24 text-center"
     >
-      {/* Subtle Atmospheric Backdrop */}
-      <div className="pointer-events-none absolute inset-0">
-        <img
-          src={WEDDING_CONFIG.heroPhoto}
-          alt=""
-          className="h-full w-full scale-105 object-cover object-center opacity-15 blur-md"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#061124]/85 via-[#07142B]/85 to-[#061124]" />
-      </div>
+      {/* Subtle translucent atmospheric scrim letting 3D CinemaBackdrop shine through */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#061124]/70 via-[#07142B]/55 to-transparent" />
 
       {/* Real Jasmine, Marigold & Rose Toran Garland at Top */}
       <TempleToranStrip />
@@ -64,9 +57,9 @@ export default function HeroSection({ t, unveiled }) {
                 <motion.img
                   src={WEDDING_CONFIG.heroPhoto}
                   alt="Pavan Krishna & Shalini"
-                  initial={{ scale: 1.08 }}
-                  animate={unveiled ? { scale: 1.0 } : {}}
-                  transition={{ duration: 7, ease: 'easeOut' }}
+                  initial={{ scale: 1.06 }}
+                  animate={unveiled ? { scale: [1.0, 1.07, 1.0] } : {}}
+                  transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
                   className="h-full w-full object-cover object-[48%_22%]"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061124]/75 via-transparent to-transparent" />

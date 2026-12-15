@@ -84,4 +84,20 @@ High-resolution luxury Hindu wedding artwork is already generated and placed in 
 ### 10. Real Antique Brass Kuthuvilakku Oil Lamp
 - **Save as**: `public/images/brass-diya-real.jpg`
 - **Aspect Ratio**: `3:4` (Portrait)
-- **Used in**: Illuminated Brass Lamps across Hero, Scroll, Events & Reception
+- **Used in**: Illuminated Brass Lamps
+
+---
+
+### 11. Tirumala Sri Venkateswara Temple Gopuram (Optional Upgrade)
+- **Save as**: `public/images/tirumala-temple.jpg` (then update `tirumalaTemple` in `src/data/weddingConfig.js`)
+- **Aspect Ratio**: `3:4` (Portrait)
+- **Used in**: Scroll-driven 3D parallax temple atmosphere across the entire website
+- **ChatGPT Prompt**:
+  > Vertical 3:4 photorealistic architectural photograph of the sacred Tirumala Sri Venkateswara Swamy Temple (Ananda Nilayam golden Vimana gopuram and carved Dravidian temple towers) glowing warmly at twilight against a deep royal midnight sapphire-blue evening sky (#07142B), warm temple oil lamps along stone corridors, subtle golden light rays, revered devotional atmosphere, no text, no crowds.
+
+---
+
+### 12. Couple Royal Temple / Palace Portraits (Using Your Engagement Photos)
+- **Save as**: `public/assets/photos/p9.jpg`, `p10.jpg` (and add them to `photos` in `src/data/weddingConfig.js`)
+- **ChatGPT Prompt (upload `p4.jpg` or `p5.jpg` alongside this prompt)**:
+  > Using the exact faces, smiles, ivory sherwani, and pink-gold Kanjeevaram silk saree of this Indian couple, place them standing gracefully inside an opulent South Indian golden temple corridor inspired by Tirumala at twilight, surrounded by hanging mogra jasmine garlands and warm glowing brass oil lamps, royal sapphire-blue and champagne-gold color grading, 3:4 editorial wedding photography, ultra-realistic.

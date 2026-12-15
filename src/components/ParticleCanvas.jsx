@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { WEDDING_CONFIG } from '../data/weddingConfig';
 
 /**
  * 60fps Canvas Particle Engine:
- * Ambient gold stardust + Pushpanjali rose-petal & golden Akshata showers.
+ * Ambient gold stardust + real photorealistic crimson rose, blush rose,
+ * jasmine & marigold flower blossoms tumbling in 3D during Pushpanjali showers.
  */
 export default function ParticleCanvas() {
   const canvasRef = useRef(null);
@@ -24,61 +26,73 @@ export default function ParticleCanvas() {
     resize();
     window.addEventListener('resize', resize);
 
-    // Subtle ambient floating gold dust motes
-    const dust = Array.from({ length: 24 }, () => ({
+    // Preload real photorealistic flower sprites
+    const loadedSprites = [];
+    (WEDDING_CONFIG.images.flowerSprites || []).forEach((src) => {
+      const img = new Image();
+      img.onload = () => loadedSprites.push(img);
+      img.src = src;
+    });
+
+    const dust = Array.from({ length: 22 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.9 + Math.random() * 1.8,
+      r: 0.9 + Math.random() * 1.7,
       vx: (Math.random() - 0.5) * 0.2,
-      vy: -0.15 - Math.random() * 0.28,
-      alpha: 0.2 + Math.random() * 0.45,
+      vy: -0.15 - Math.random() * 0.26,
+      alpha: 0.2 + Math.random() * 0.42,
       phase: Math.random() * Math.PI * 2,
     }));
 
     let bursts = [];
-    // Pushpanjali palette: golden Akshata, jasmine ivory, crimson & blush rose petals
-    const colors = ['#F7E7B7', '#D4AF5A', '#FFD166', '#E63956', '#FFB3C1', '#FFF8E7'];
+    const goldColors = ['#F7E7B7', '#D4AF5A', '#FFE499', '#FFF6DC'];
 
     const spawnBurst = (detail = {}) => {
-      const count = detail.count ?? 70;
+      const count = detail.count ?? 60;
       const isShower = Boolean(detail.shower);
       const originX = detail.x ?? width * 0.5;
       const originY = detail.y ?? height * 0.45;
 
       for (let i = 0; i < count; i++) {
-        const isPetal = Math.random() < 0.6;
+        const useFlower = loadedSprites.length > 0 && (isShower ? i % 5 !== 0 : Math.random() < 0.45);
+        const sprite = useFlower ? loadedSprites[i % loadedSprites.length] : null;
+
         if (isShower) {
           bursts.push({
             x: Math.random() * width,
-            y: -15 - Math.random() * 120,
-            vx: (Math.random() - 0.5) * 2.2,
-            vy: 1.6 + Math.random() * 3.4,
-            g: 0.045,
-            size: isPetal ? 5.5 + Math.random() * 5.5 : 2.5 + Math.random() * 3,
+            y: -25 - Math.random() * 220,
+            vx: (Math.random() - 0.5) * 1.6,
+            vy: 1.8 + Math.random() * 2.8,
+            g: 0.032,
+            size: sprite ? 22 + Math.random() * 16 : 2.5 + Math.random() * 2.5,
             rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.12,
-            color: colors[i % colors.length],
-            isPetal,
+            vRot: (Math.random() - 0.5) * 0.07,
+            tilt: Math.random() * Math.PI * 2,
+            vTilt: 0.04 + Math.random() * 0.05,
+            sprite,
+            color: goldColors[i % goldColors.length],
             life: 1,
-            decay: 0.0042,
+            decay: 0.0028,
             sway: Math.random() * Math.PI * 2,
           });
         } else {
           const angle = Math.random() * Math.PI * 2;
-          const speed = 2 + Math.random() * 6.5;
+          const speed = 1.6 + Math.random() * 5.2;
           bursts.push({
-            x: originX + (Math.random() - 0.5) * 24,
+            x: originX + (Math.random() - 0.5) * 20,
             y: originY + (Math.random() - 0.5) * 16,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 2.8,
-            g: isPetal ? 0.075 : 0.12,
-            size: isPetal ? 5 + Math.random() * 5 : 2.5 + Math.random() * 3.2,
+            vy: Math.sin(angle) * speed - 2.2,
+            g: sprite ? 0.06 : 0.1,
+            size: sprite ? 18 + Math.random() * 12 : 2 + Math.random() * 2.5,
             rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.14,
-            color: colors[i % colors.length],
-            isPetal,
+            vRot: (Math.random() - 0.5) * 0.1,
+            tilt: Math.random() * Math.PI * 2,
+            vTilt: 0.06,
+            sprite,
+            color: goldColors[i % goldColors.length],
             life: 1,
-            decay: isPetal ? 0.006 : 0.0085,
+            decay: 0.0075,
             sway: Math.random() * Math.PI * 2,
           });
         }
@@ -111,26 +125,30 @@ export default function ParticleCanvas() {
           ctx.fill();
         }
 
-        bursts = bursts.filter((b) => b.life > 0.02 && b.y < height + 40);
+        bursts = bursts.filter((b) => b.life > 0.02 && b.y < height + 50);
         for (const b of bursts) {
           b.vy += b.g;
-          b.vx *= 0.985;
-          b.x += b.vx + (b.isPetal ? Math.sin((b.sway += 0.08)) * 0.65 : 0);
+          b.vx *= 0.988;
+          b.x += b.vx + Math.sin((b.sway += 0.06)) * 0.7;
           b.y += b.vy;
           b.rot += b.vRot;
+          b.tilt += b.vTilt;
           b.life -= b.decay;
 
           ctx.save();
-          ctx.globalAlpha = Math.max(0, b.life);
+          ctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.15));
           ctx.translate(b.x, b.y);
           ctx.rotate(b.rot);
-          ctx.fillStyle = b.color;
-          if (b.isPetal) {
-            ctx.beginPath();
-            ctx.ellipse(0, 0, b.size, b.size * 0.56, 0, 0, Math.PI * 2);
-            ctx.fill();
+          if (b.sprite) {
+            // 3D tumble effect while falling
+            const tumble = 0.55 + 0.45 * Math.abs(Math.cos(b.tilt));
+            ctx.scale(1, tumble);
+            ctx.drawImage(b.sprite, -b.size / 2, -b.size / 2, b.size, b.size);
           } else {
-            ctx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size * 0.72);
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, b.size, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
         }
@@ -150,7 +168,7 @@ export default function ParticleCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-1/2 top-0 z-40 h-full w-full max-w-[440px] -translate-x-1/2"
+      className="pointer-events-none fixed left-1/2 top-0 z-[75] h-full w-full max-w-[440px] -translate-x-1/2"
     />
   );
 }

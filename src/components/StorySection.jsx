@@ -1,11 +1,20 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Expand, Shuffle, X } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { SectionHeader } from './RoyalOrnament';
 
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export default function StorySection({ t }) {
-  const photos = WEDDING_CONFIG.photos;
+  const [photos, setPhotos] = useState(() => shuffleArray(WEDDING_CONFIG.photos));
   const scrollRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState(null);
@@ -39,6 +48,14 @@ export default function StorySection({ t }) {
     });
   };
 
+  const handleShuffle = () => {
+    setPhotos((prev) => shuffleArray(prev));
+    setActiveIdx(0);
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <section id="story" className="relative z-10 py-14">
       <div className="px-4">
@@ -58,6 +75,7 @@ export default function StorySection({ t }) {
           {photos.map((photo, idx) => (
             <motion.button
               key={photo.src}
+              layout
               type="button"
               onClick={() => setLightboxIdx(idx)}
               whileTap={{ scale: 0.98 }}
@@ -66,7 +84,7 @@ export default function StorySection({ t }) {
               <div className="relative aspect-[3/4] w-full overflow-hidden">
                 <img
                   src={photo.src}
-                  alt={t.cap[idx] || ''}
+                  alt={t.cap[photo.captionIdx ?? idx] || ''}
                   loading="lazy"
                   style={{ objectPosition: photo.pos }}
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -82,7 +100,7 @@ export default function StorySection({ t }) {
                     {String(idx + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
                   </p>
                   <p className="mt-1 font-serif text-base italic leading-snug text-[#F7E7B7]">
-                    {t.cap[idx] || ''}
+                    {t.cap[photo.captionIdx ?? idx] || ''}
                   </p>
                 </div>
               </div>
@@ -90,19 +108,31 @@ export default function StorySection({ t }) {
           ))}
         </div>
 
-        {/* Navigation Dots */}
-        <div className="mt-3 flex items-center justify-center gap-2 px-4">
-          {photos.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              aria-label={`Photo ${idx + 1}`}
-              onClick={() => scrollToIdx(idx)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                idx === activeIdx ? 'w-6 bg-[#D4AF5A]' : 'w-2 bg-[#D4AF5A]/30'
-              }`}
-            />
-          ))}
+        {/* Navigation Dots + Shuffle Button */}
+        <div className="mt-3 flex items-center justify-center gap-3 px-4">
+          <div className="flex items-center gap-2">
+            {photos.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Photo ${idx + 1}`}
+                onClick={() => scrollToIdx(idx)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === activeIdx ? 'w-6 bg-[#D4AF5A]' : 'w-2 bg-[#D4AF5A]/30'
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleShuffle}
+            aria-label="Shuffle photos"
+            className="inline-flex items-center gap-1 rounded-full border border-[#D4AF5A]/45 bg-[#07142B]/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#EBD399] transition hover:border-[#D4AF5A] active:scale-95"
+          >
+            <Shuffle className="h-3 w-3 text-[#D4AF5A]" />
+            <span>{t.shuffleBtn || 'Shuffle'}</span>
+          </button>
         </div>
 
         <p className="mt-2 text-center text-[11px] tracking-wide text-[#EBD399]/65">{t.tapZoom}</p>
@@ -134,7 +164,7 @@ export default function StorySection({ t }) {
               <div className="relative overflow-hidden rounded-2xl border border-[#D4AF5A]/50 bg-[#050E20] shadow-2xl">
                 <img
                   src={photos[lightboxIdx].src}
-                  alt={t.cap[lightboxIdx] || ''}
+                  alt={t.cap[photos[lightboxIdx].captionIdx ?? lightboxIdx] || ''}
                   className="max-h-[70dvh] w-auto max-w-full object-contain"
                 />
               </div>
@@ -151,7 +181,7 @@ export default function StorySection({ t }) {
 
                 <div className="text-center">
                   <p className="font-serif text-base italic text-[#F7E7B7]">
-                    {t.cap[lightboxIdx] || ''}
+                    {t.cap[photos[lightboxIdx].captionIdx ?? lightboxIdx] || ''}
                   </p>
                   <p className="text-[11px] uppercase tracking-[0.2em] text-[#D4AF5A]">
                     {lightboxIdx + 1} / {photos.length}

@@ -4,8 +4,8 @@ import { RotateCcw, Sparkles } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 
 /**
- * Interactive 24k Brushed Gold Foil Scratch-to-Reveal Card.
- * Guests drag finger/cursor to scratch off metallic gold foil and reveal the wedding date.
+ * Ornate Royal Temple-Arch 24k Gold Foil Scratch Card.
+ * Uses feathered radial erasing + quadratic smoothing + golden shimmer motes.
  */
 export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t, onRevealed }) {
   const canvasRef = useRef(null);
@@ -20,7 +20,7 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(280, Math.round(rect.width || 320));
-    const h = Math.max(240, Math.round(rect.height || 300));
+    const h = Math.max(300, Math.round(rect.height || 340));
     canvas.width = w * dpr;
     canvas.height = h * dpr;
 
@@ -28,48 +28,59 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
 
-    // Rich 24k metallic brushed gold gradient
+    // Deep luxury 24k brushed champagne-gold foil
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#B98626');
-    grad.addColorStop(0.24, '#F6E19C');
-    grad.addColorStop(0.46, '#D4AF5A');
-    grad.addColorStop(0.7, '#FFF0B8');
-    grad.addColorStop(1, '#9E6E1B');
+    grad.addColorStop(0, '#A8781F');
+    grad.addColorStop(0.22, '#F4DB8D');
+    grad.addColorStop(0.45, '#CFA349');
+    grad.addColorStop(0.68, '#FFF2C2');
+    grad.addColorStop(0.88, '#C89738');
+    grad.addColorStop(1, '#8D6115');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle brushed gold metallic grain lines
-    ctx.strokeStyle = 'rgba(255, 250, 224, 0.16)';
+    // Fine silk-brushed gold sheen lines
+    ctx.strokeStyle = 'rgba(255, 251, 229, 0.14)';
     ctx.lineWidth = 1;
-    for (let y = 0; y < h; y += 3) {
+    for (let i = -h; i < w + h; i += 5) {
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y + (y % 6 === 0 ? 1 : -1));
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + h * 0.45, h);
       ctx.stroke();
     }
 
-    // Subtle embossed mandala circles on the foil
-    ctx.strokeStyle = 'rgba(110, 74, 14, 0.28)';
+    // Concentric embossed Sri Chakra / Lotus rings in center
+    const cx = w / 2;
+    const cy = h * 0.54;
+    ctx.strokeStyle = 'rgba(92, 58, 8, 0.25)';
     ctx.lineWidth = 1.2;
-    [52, 76, 98].forEach((r) => {
+    [46, 68, 92, 114].forEach((r) => {
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
     });
 
-    // Embossed double inner border
-    ctx.strokeStyle = 'rgba(90, 58, 8, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(10, 10, w - 20, h - 20);
+    // Subtle engraved Lotus petals around outer ring
+    for (let a = 0; a < 12; a++) {
+      const ang = (a * Math.PI) / 6;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * 80, cy + Math.sin(ang) * 80);
+      ctx.rotate(ang + Math.PI / 2);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5, 11, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(92, 58, 8, 0.22)';
+      ctx.stroke();
+      ctx.restore();
+    }
 
-    // Engraved prompt text on foil
-    ctx.fillStyle = 'rgba(62, 37, 5, 0.85)';
-    ctx.font = '600 13px "Cormorant Garamond", Georgia, serif';
+    // Engraved prompt typography
+    ctx.fillStyle = 'rgba(54, 32, 4, 0.88)';
+    ctx.font = '600 14px "Cormorant Garamond", Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('✦  SCRATCH GOLD FOIL  ✦', w / 2, h / 2 - 6);
+    ctx.fillText('✦  SCRATCH GOLD SEAL  ✦', cx, cy - 6);
     ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = 'rgba(62, 37, 5, 0.72)';
-    ctx.fillText(t.scratchHint || 'Rub gently to reveal auspicious date', w / 2, h / 2 + 16);
+    ctx.fillStyle = 'rgba(54, 32, 4, 0.72)';
+    ctx.fillText(t.scratchHint || 'Rub gently to reveal auspicious date', cx, cy + 16);
   }, [t.scratchHint]);
 
   useEffect(() => {
@@ -85,16 +96,26 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     let cleared = 0;
     let sampled = 0;
-    // Sample every 16th pixel for fast 60fps responsiveness
     for (let i = 3; i < data.length; i += 64) {
       sampled += 1;
-      if (data[i] < 40) cleared += 1;
+      if (data[i] < 50) cleared += 1;
     }
-    if (sampled > 0 && cleared / sampled >= 0.42) {
+    if (sampled > 0 && cleared / sampled >= 0.36) {
       setRevealed(true);
       onRevealed?.();
     }
   }, [onRevealed, revealed]);
+
+  const eraseSoftCircle = (ctx, x, y, radius) => {
+    const rg = ctx.createRadialGradient(x, y, radius * 0.25, x, y, radius);
+    rg.addColorStop(0, 'rgba(0,0,0,1)');
+    rg.addColorStop(0.68, 'rgba(0,0,0,0.85)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  };
 
   const scratchAt = (clientX, clientY) => {
     const canvas = canvasRef.current;
@@ -108,28 +129,29 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 40;
 
-    ctx.beginPath();
-    if (lastPtRef.current) {
-      ctx.moveTo(lastPtRef.current.x, lastPtRef.current.y);
+    const prev = lastPtRef.current;
+    if (prev) {
+      const dx = x - prev.x;
+      const dy = y - prev.y;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(dist / 6));
+      for (let s = 1; s <= steps; s++) {
+        eraseSoftCircle(ctx, prev.x + (dx * s) / steps, prev.y + (dy * s) / steps, 26);
+      }
     } else {
-      ctx.moveTo(x - 0.1, y);
+      eraseSoftCircle(ctx, x, y, 26);
     }
-    ctx.lineTo(x, y);
-    ctx.stroke();
     ctx.restore();
 
     lastPtRef.current = { x, y };
     strokeCountRef.current += 1;
 
-    // Emit mini gold sparks while scratching
-    if (strokeCountRef.current % 4 === 0) {
+    // Gentle fine gold shimmer motes (every 7 moves, tiny warm sparks)
+    if (strokeCountRef.current % 7 === 0) {
       window.dispatchEvent(
         new CustomEvent('wedding-burst', {
-          detail: { x: clientX, y: clientY, count: 6 },
+          detail: { x: clientX, y: clientY, count: 4 },
         })
       );
     }
@@ -146,11 +168,12 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
   };
 
   return (
-    <div className="mx-auto w-full max-w-[360px]">
-      <div className="relative overflow-hidden rounded-3xl border-2 border-[#D4AF5A]/80 bg-gradient-to-b from-[#0F244D] via-[#091834] to-[#061124] p-2 shadow-[0_24px_55px_rgba(0,0,0,0.65)]">
-        <div className="relative h-[300px] overflow-hidden rounded-2xl border border-[#D4AF5A]/45 bg-[#07142B]">
-          {/* Underlying Revealed Royal Sapphire & Gold Date Card */}
-          <div className="flex h-full flex-col items-center justify-center px-5 text-center">
+    <div className="mx-auto w-full max-w-[330px]">
+      {/* Ornate Temple-Arch Gold Framed Scratch Plaque */}
+      <div className="relative overflow-hidden rounded-t-[170px] rounded-b-[28px] border-2 border-[#D4AF5A]/85 bg-gradient-to-b from-[#132E5E] via-[#0A1B3D] to-[#050E20] p-2 shadow-[0_26px_60px_rgba(0,0,0,0.7)]">
+        <div className="relative h-[340px] overflow-hidden rounded-t-[160px] rounded-b-[20px] border border-[#D4AF5A]/50 bg-[#07142B]">
+          {/* Underlying Revealed Royal Date Card */}
+          <div className="flex h-full flex-col items-center justify-center px-5 pt-6 text-center">
             <img
               src={WEDDING_CONFIG.images.royalCrest}
               alt="Royal Ganesha Crest"
@@ -173,11 +196,11 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
             </p>
           </div>
 
-          {/* Interactive Metallic 24k Gold Foil Scratch Overlay */}
+          {/* Interactive Brushed 24k Gold Foil Canvas */}
           <motion.canvas
             ref={canvasRef}
-            animate={{ opacity: revealed ? 0 : 1 }}
-            transition={{ duration: 0.55 }}
+            animate={{ opacity: revealed ? 0 : 1, scale: revealed ? 1.03 : 1 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
             onPointerDown={(e) => {
               if (revealed) return;
               scratchingRef.current = true;
@@ -202,6 +225,14 @@ export default function GoldScratchCard({ weekday, dayNum, monthYear, timeStr, t
               revealed ? 'pointer-events-none' : 'cursor-crosshair'
             }`}
           />
+
+          {/* Subtle Animated Metallic Shimmer Sweep while unrevealed */}
+          {!revealed && (
+            <div
+              aria-hidden="true"
+              className="btn-shimmer pointer-events-none absolute inset-0 opacity-45"
+            />
+          )}
         </div>
       </div>
 
