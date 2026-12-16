@@ -17,10 +17,12 @@ import EventsSection from './components/EventsSection';
 import CelestialWeatherSection from './components/CelestialWeatherSection';
 import EngagementVideoSection from './components/EngagementVideoSection';
 import StorySection from './components/StorySection';
-import InviteCardGenerator from './components/InviteCardGenerator';
 import VenueSection from './components/VenueSection';
+import GuestbookRsvpSection from './components/GuestbookRsvpSection';
+import InviteCardGenerator from './components/InviteCardGenerator';
 import ClosingSection from './components/ClosingSection';
 import { CinemaBackdrop, Cinematic3DFrame } from './components/Cinematic3DFrame';
+import { fetchSheetState, sendBlessingToSheet } from './utils/sheetsBackend';
 
 const INITIAL_THEME = pickNextWeddingTheme();
 applyThemeToDocument(INITIAL_THEME);
@@ -47,6 +49,8 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [unveiled, setUnveiled] = useState(false);
   const [pushpanjaliOpen, setPushpanjaliOpen] = useState(false);
+  const [wishes, setWishes] = useState([]);
+  const [loadingWishes, setLoadingWishes] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
 
@@ -82,6 +86,34 @@ export default function App() {
       document.body.style.overflow = '';
     };
   }, [showIntro]);
+
+  const syncSheetData = useCallback(async (signal) => {
+    setLoadingWishes(true);
+    try {
+      const data = await fetchSheetState(signal);
+      if (signal?.aborted || !data?.ok) return;
+      if (Number.isFinite(Number(data.blessCount))) {
+        const serverCount = Math.max(108, Number(data.blessCount));
+        setBlessCount(serverCount);
+        try {
+          localStorage.setItem('wed_bless_count', String(serverCount));
+        } catch {}
+      }
+      if (Array.isArray(data.wishes)) {
+        setWishes(data.wishes);
+      }
+    } catch {
+      // Offline/fallback gracefully keeps local state
+    } finally {
+      if (!signal?.aborted) setLoadingWishes(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    syncSheetData(controller.signal);
+    return () => controller.abort();
+  }, [syncSheetData]);
 
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
@@ -126,6 +158,21 @@ export default function App() {
           },
         })
       );
+
+      // Persist blessing count globally to Google Sheets backend
+      sendBlessingToSheet()
+        .then((res) => {
+          if (res?.ok && Number.isFinite(Number(res.blessCount))) {
+            setBlessCount((curr) => {
+              const next = Math.max(curr, Number(res.blessCount));
+              try {
+                localStorage.setItem('wed_bless_count', String(next));
+              } catch {}
+              return next;
+            });
+          }
+        })
+        .catch(() => {});
     },
     [playSparkleChime]
   );
@@ -198,6 +245,22 @@ export default function App() {
 
           <Cinematic3DFrame>
             <VenueSection t={t} onToast={showToast} />
+          </Cinematic3DFrame>
+
+          <Cinematic3DFrame>
+            <GuestbookRsvpSection
+              guestName={guestName}
+              wishes={wishes}
+              loadingWishes={loadingWishes}
+              onRefreshWishes={() => {
+                playSoftTap();
+                syncSheetData();
+              }}
+              onWishAdded={(wish) => setWishes((prev) => [wish, ...prev])}
+              onToast={showToast}
+              onSuccessSound={playSparkleChime}
+              onTapSound={playSoftTap}
+            />
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>

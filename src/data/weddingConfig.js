@@ -13,6 +13,9 @@ export const WEDDING_CONFIG = {
   mapsUrl: 'https://maps.app.goo.gl/ux8zsA4VPV7qWZoPA?g_st=ac',
   // Leave '' to hide the WhatsApp RSVP button, or set e.g. '919876543210'
   whatsapp: '',
+  // Google Apps Script Web App endpoint (Stats, Wishes & RSVP)
+  googleSheetEndpoint:
+    'https://script.google.com/macros/s/AKfycbwV9MyV2iz7DVfZy98ol1hbP_bWZfsqofRO_Momr5Dg20nODRWGp6eAy3xl8IMLeUht/exec',
   musicVolume: 0.55,
   song: '/assets/music/song.mp3',
   heroPhoto: '/assets/photos/p1.jpg',
