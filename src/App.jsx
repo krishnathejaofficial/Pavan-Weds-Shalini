@@ -234,6 +234,7 @@ export default function App() {
             unveiled={unveiled}
             onToast={showToast}
             onActionSound={playSoftTap}
+            onRevealSound={playSparkleChime}
           />
 
           {/* Second Screen: Decorated Telugu Lagna Patrika & Royal Scroll */}
@@ -253,7 +254,7 @@ export default function App() {
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
-            <EventsSection lang={lang} t={t} />
+            <EventsSection lang={lang} t={t} onTapSound={playSoftTap} />
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
