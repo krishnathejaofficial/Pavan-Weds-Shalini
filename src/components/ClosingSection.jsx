@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
-import { MessageCircle, RotateCcw, Share2 } from 'lucide-react';
+import { Lock, MessageCircle, RotateCcw, Share2 } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { GoldDivider } from './RoyalOrnament';
 import { SacredMandala3D } from './HinduSymbols';
 
-export default function ClosingSection({ t, onToast, onReplayIntro }) {
+export default function ClosingSection({ t, onToast, onReplayIntro, onOpenAdmin }) {
   const handleShare = async () => {
     const url = window.location.href.split('?')[0];
     const data = {
@@ -92,6 +92,15 @@ export default function ClosingSection({ t, onToast, onReplayIntro }) {
         <p className="mt-8 text-[10px] uppercase tracking-[0.26em] text-[#D4AF5A]/55">
           Pavan Krishna &amp; Shalini · 2027
         </p>
+
+        <button
+          type="button"
+          onClick={onOpenAdmin}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A]/30 bg-theme-card/70 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#EBD399]/75 transition hover:border-[#D4AF5A] hover:text-[#FFF3C4]"
+        >
+          <Lock className="h-3 w-3 text-[#D4AF5A]" />
+          <span>Family Admin</span>
+        </button>
       </motion.div>
     </footer>
   );

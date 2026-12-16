@@ -2,8 +2,8 @@
  * Edit dates, venue, WhatsApp RSVP, music, events, travel hubs, and photo gallery here.
  */
 export const WEDDING_CONFIG = {
-  // Wedding moment (Muhurtham / Pheras): Friday 26 Feb 2027, 5:00 AM IST
-  start: '2027-02-26T05:00:00+05:30',
+  // Wedding moment (Muhurtham / Pheras - Pushkara Kalam): Friday 26 Feb 2027, 3:00 AM - 4:00 AM IST
+  start: '2027-02-26T03:00:00+05:30',
   // Grand Reception: Thursday 25 Feb 2027, 6:00 PM IST
   reception: '2027-02-25T18:00:00+05:30',
   venueName: 'K.V.C Mahal',
@@ -16,6 +16,9 @@ export const WEDDING_CONFIG = {
   // Google Apps Script Web App endpoint (Stats, Wishes & RSVP)
   googleSheetEndpoint:
     'https://script.google.com/macros/s/AKfycbwV9MyV2iz7DVfZy98ol1hbP_bWZfsqofRO_Momr5Dg20nODRWGp6eAy3xl8IMLeUht/exec',
+  googleSheetUrl:
+    'https://docs.google.com/spreadsheets/d/1u5Lji-c4r7syRDw3qC3GBGn1QW22MWjERFDyOz12AKQ/edit?usp=sharing',
+  defaultAdminPassword: 'pavanshalini',
   musicVolume: 0.55,
   song: '/assets/music/song.mp3',
   heroPhoto: '/assets/photos/p1.jpg',
@@ -82,7 +85,7 @@ export const WEDDING_CONFIG = {
       on: true,
       iconName: 'Flame',
       image: '/images/mandap-palace.jpg',
-      date: '2027-02-26T05:00:00+05:30',
+      date: '2027-02-26T03:00:00+05:30',
       place: 'K.V.C Mahal · Madharapakkam',
       accent: 'from-[#0B1C3D]/35 via-[#07142B]/72 to-[#050D1E]',
     },

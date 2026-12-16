@@ -21,6 +21,7 @@ import VenueSection from './components/VenueSection';
 import GuestbookRsvpSection from './components/GuestbookRsvpSection';
 import InviteCardGenerator from './components/InviteCardGenerator';
 import ClosingSection from './components/ClosingSection';
+import AdminPortal from './components/AdminPortal';
 import { CinemaBackdrop, Cinematic3DFrame } from './components/Cinematic3DFrame';
 import { fetchSheetState, sendBlessingToSheet } from './utils/sheetsBackend';
 
@@ -29,8 +30,14 @@ applyThemeToDocument(INITIAL_THEME);
 
 export default function App() {
   const [theme] = useState(INITIAL_THEME);
+  const [adminOpen, setAdminOpen] = useState(() => {
+    const p = new URLSearchParams(window.location.search).get('admin');
+    return p === '1' || p === 'true';
+  });
 
   const [lang, setLang] = useState(() => {
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    if (urlLang && I18N[urlLang]) return urlLang;
     try {
       const saved = localStorage.getItem('wl');
       if (saved && I18N[saved]) return saved;
@@ -46,8 +53,14 @@ export default function App() {
     return 108;
   });
 
-  const [showIntro, setShowIntro] = useState(true);
-  const [unveiled, setUnveiled] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => {
+    const p = new URLSearchParams(window.location.search).get('admin');
+    return !(p === '1' || p === 'true');
+  });
+  const [unveiled, setUnveiled] = useState(() => {
+    const p = new URLSearchParams(window.location.search).get('admin');
+    return p === '1' || p === 'true';
+  });
   const [pushpanjaliOpen, setPushpanjaliOpen] = useState(false);
   const [wishes, setWishes] = useState([]);
   const [loadingWishes, setLoadingWishes] = useState(false);
@@ -277,8 +290,26 @@ export default function App() {
             t={t}
             onToast={showToast}
             onReplayIntro={handleReplayIntro}
+            onOpenAdmin={() => {
+              playSoftTap();
+              setAdminOpen(true);
+            }}
           />
         </main>
+
+        <AdminPortal
+          open={adminOpen}
+          wishes={wishes}
+          onDeleteWishLocal={(idx) =>
+            setWishes((prev) => prev.filter((_, i) => i !== idx))
+          }
+          onRefreshWishes={() => {
+            playSoftTap();
+            syncSheetData();
+          }}
+          onToast={showToast}
+          onClose={() => setAdminOpen(false)}
+        />
 
         <PushpanjaliOverlay
           open={pushpanjaliOpen}

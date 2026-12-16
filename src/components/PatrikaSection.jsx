@@ -7,7 +7,7 @@ import { SectionHeader } from './RoyalOrnament';
 import { GopuramCrown } from './TempleFrames';
 
 export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, onTapSound }) {
-  const [mode, setMode] = useState('patrika'); // 'patrika' | 'scroll'
+  const [mode, setMode] = useState('scroll'); // 'scroll' | 'patrika'
   const [flipped, setFlipped] = useState(false);
 
   const [unrolled, setUnrolled] = useState(false);
@@ -66,7 +66,7 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
   const weekday = formatIST(WEDDING_CONFIG.start, lang, { weekday: 'long' });
   const dayNum = formatIST(WEDDING_CONFIG.start, lang, { day: 'numeric' });
   const monthYear = formatIST(WEDDING_CONFIG.start, lang, { month: 'long', year: 'numeric' });
-  const timeStr = formatTimeIST(WEDDING_CONFIG.start, lang);
+  const muhWindowText = t.muhWindow || '3:00 AM – 4:00 AM (Pushkara Kalam)';
   const recDate = formatIST(WEDDING_CONFIG.reception, lang, {
     weekday: 'short',
     day: 'numeric',
@@ -85,24 +85,8 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
         subtitle={t.patrikaSub}
       />
 
-      {/* Mode Switcher: Lagna Patrika vs Royal Scroll */}
+      {/* Mode Switcher: Royal Scroll (default) vs Lagna Patrika */}
       <div className="mx-auto mb-5 flex w-fit items-center gap-1 rounded-full border border-[#D4AF5A]/50 bg-theme-surface/95 p-1 shadow-lg">
-        <button
-          type="button"
-          onClick={() => {
-            setMode('patrika');
-            onTapSound?.();
-          }}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium transition ${
-            mode === 'patrika'
-              ? 'bg-gradient-to-r from-[#D4AF5A] to-[#F7E7B7] text-theme-surface shadow'
-              : 'text-[#EBD399]/85 hover:text-[#F7E7B7]'
-          }`}
-        >
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>{t.patrikaTabBook || 'Lagna Patrika'}</span>
-        </button>
-
         <button
           type="button"
           onClick={() => {
@@ -117,6 +101,22 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
         >
           <ScrollText className="h-3.5 w-3.5" />
           <span>{t.patrikaTabScroll || 'Royal Scroll'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setMode('patrika');
+            onTapSound?.();
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium transition ${
+            mode === 'patrika'
+              ? 'bg-gradient-to-r from-[#D4AF5A] to-[#F7E7B7] text-theme-surface shadow'
+              : 'text-[#EBD399]/85 hover:text-[#F7E7B7]'
+          }`}
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>{t.patrikaTabBook || 'Lagna Patrika'}</span>
         </button>
       </div>
 
@@ -173,8 +173,11 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
                   <p className="text-xs font-semibold text-[#5A0E17]">
                     {weekday}, {dayNum} {monthYear}
                   </p>
-                  <p className="text-[11px] font-medium text-[#7A0E1E]">
-                    {t.muh} {timeStr} · {WEDDING_CONFIG.venueName}
+                  <p className="text-[10.5px] font-medium text-[#7A0E1E]">
+                    {muhWindowText}
+                  </p>
+                  <p className="text-[10.5px] font-semibold text-[#6E0D1B]">
+                    {WEDDING_CONFIG.venueName} · {WEDDING_CONFIG.venueCity}
                   </p>
                 </div>
 
@@ -235,8 +238,11 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
                   <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#9B1124]">
                     Sumuhurtham
                   </p>
-                  <p className="font-serif text-sm font-bold text-[#4E0B14]">
-                    {weekday}, {dayNum} {monthYear} · {timeStr}
+                  <p className="font-serif text-[13px] font-bold text-[#4E0B14]">
+                    {weekday}, {dayNum} {monthYear}
+                  </p>
+                  <p className="text-[10.5px] font-bold text-[#9B1124]">
+                    {muhWindowText}
                   </p>
                   <p className="text-[10.5px] font-medium text-[#5A0E17]">
                     {t.rcp}: {recDate} · {recTime} {t.onw}
@@ -309,8 +315,11 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
                   </p>
                 </div>
 
-                <p className="mt-2 font-serif text-sm font-bold text-[#4E0B14]">
-                  {weekday}, {dayNum} {monthYear} · {timeStr}
+                <p className="mt-1.5 font-serif text-[12.5px] font-bold text-[#4E0B14]">
+                  {weekday}, {dayNum} {monthYear}
+                </p>
+                <p className="text-[10px] font-bold text-[#9B1124]">
+                  {muhWindowText}
                 </p>
                 <p className="text-[10.5px] font-medium text-[#5A0E17]">
                   {t.rcp}: {recDate} · {recTime} {t.onw}

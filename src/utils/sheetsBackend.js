@@ -46,3 +46,19 @@ export function submitRsvpToSheet({ name, phone, guests, events, stayHelp, songR
     songRequest,
   });
 }
+
+export function verifyAdminWithSheet(password) {
+  return postToSheet({ action: 'adminVerify', password });
+}
+
+export function fetchAdminRsvpsFromSheet(password) {
+  return postToSheet({ action: 'adminGetRsvps', password });
+}
+
+export function deleteWishFromSheet({ password, row, name, message }) {
+  return postToSheet({ action: 'deleteWish', password, row, name, message });
+}
+
+export function changeAdminPasswordInSheet({ currentPassword, newPassword }) {
+  return postToSheet({ action: 'changePassword', currentPassword, newPassword });
+}

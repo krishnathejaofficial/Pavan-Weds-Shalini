@@ -175,8 +175,8 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
     ctx.stroke();
 
     ctx.fillStyle = '#FFF3C4';
-    ctx.font = `700 ${isStory ? 32 : 22}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Sumuhurtham: Fri, 26 Feb 2027 · 5:00 AM IST', cx, ty + (isStory ? 60 : 40));
+    ctx.font = `700 ${isStory ? 28 : 20}px "Cormorant Garamond", Georgia, serif`;
+    ctx.fillText('Sumuhurtham: Fri, 26 Feb · 3:00–4:00 AM (Pushkara Kalam)', cx, ty + (isStory ? 60 : 40));
     ctx.fillStyle = '#FCE07C';
     ctx.font = `600 ${isStory ? 24 : 17}px "Plus Jakarta Sans", sans-serif`;
     ctx.fillText('Grand Reception: Thu, 25 Feb 2027 · 6:00 PM onwards', cx, ty + (isStory ? 110 : 70));
@@ -186,8 +186,12 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
 
     if (isStory) {
       ctx.fillStyle = '#7A0D1D';
-      ctx.font = '700 26px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText('#PavanWedsShalini', cx, ty + boxH + 56);
+      ctx.font = '700 25px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(
+        guestName ? `Cordially Inviting ${guestName} · #PavanWedsShalini` : '#PavanWedsShalini',
+        cx,
+        ty + boxH + 56
+      );
     }
     return;
   }
@@ -274,7 +278,7 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
     ctx.fillText('Grand Reception  ·  Thu, 25 Feb 2027 · 6:00 PM', cx, ty);
 
     ty += isStory ? 50 : 36;
-    ctx.fillText('Shubha Muhurtham  ·  Fri, 26 Feb 2027 · 5:00 AM', cx, ty);
+    ctx.fillText('Muhurtham · Fri, 26 Feb · 3–4 AM (Pushkara Kalam)', cx, ty);
 
     ty += isStory ? 56 : 40;
     ctx.fillStyle = '#FFFFFF';
@@ -370,7 +374,7 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
   ctx.fillStyle = '#FFF2C2';
   ctx.font = `700 ${isStory ? 34 : 24}px "Cormorant Garamond", Georgia, serif`;
   ctx.fillText('Grand Reception  ·  Thu, 25 Feb 2027 · 6:00 PM', cx, ty + (isStory ? 66 : 44));
-  ctx.fillText('Shubha Muhurtham  ·  Fri, 26 Feb 2027 · 5:00 AM', cx, ty + (isStory ? 124 : 80));
+  ctx.fillText('Muhurtham · Fri, 26 Feb · 3–4 AM (Pushkara Kalam)', cx, ty + (isStory ? 124 : 80));
   ctx.fillStyle = '#D4AF5A';
   ctx.font = `600 ${isStory ? 24 : 18}px "Plus Jakarta Sans", sans-serif`;
   ctx.fillText(`${WEDDING_CONFIG.venueName}, ${WEDDING_CONFIG.venueCity}`, cx, ty + (isStory ? 186 : 116));

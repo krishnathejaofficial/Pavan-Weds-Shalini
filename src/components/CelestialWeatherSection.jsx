@@ -141,23 +141,23 @@ export default function CelestialWeatherSection({ t }) {
                 strokeWidth="2.4"
                 strokeDasharray="4 4"
               />
-              {/* Brahma Muhurtham Highlighted Segment */}
+              {/* Pushkara Kalam Highlighted Segment */}
               <path
-                d="M 46 66 Q 72 48 96 36"
+                d="M 38 72 Q 55 58 76 47"
                 fill="none"
                 stroke="#FDE68A"
                 strokeWidth="4.5"
                 strokeLinecap="round"
               />
-              {/* 5:00 AM Shubha Muhurtham Marker */}
-              <circle cx="72" cy="50" r="6" fill="#FDE68A" stroke="#07142B" strokeWidth="2" />
-              <circle cx="72" cy="50" r="11" fill="rgba(253,230,138,0.22)" />
+              {/* 3:00–4:00 AM Pushkara Kalam Muhurtham Marker */}
+              <circle cx="56" cy="59" r="6" fill="#FDE68A" stroke="#07142B" strokeWidth="2" />
+              <circle cx="56" cy="59" r="11" fill="rgba(253,230,138,0.22)" />
               {/* Sunrise Sun Orb */}
               <circle cx="160" cy="24" r="9" fill="#F59E0B" opacity="0.25" />
               <circle cx="160" cy="24" r="5" fill="#FDE68A" />
               {/* Labels */}
-              <text x="72" y="91" textAnchor="middle" fill="#FDE68A" fontSize="9.5" fontWeight="600">
-                5:00 AM Muhurtham
+              <text x="68" y="91" textAnchor="middle" fill="#FDE68A" fontSize="9.5" fontWeight="600">
+                3–4 AM Pushkara Kalam
               </text>
               <text x="160" y="13" textAnchor="middle" fill="#EBD399" fontSize="9">
                 Surya Udayam
@@ -172,13 +172,13 @@ export default function CelestialWeatherSection({ t }) {
                 <div className="rounded-xl border border-[#D4AF5A]/45 bg-theme-card/85 p-2.5">
                   <p className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#D4AF5A]">
                     <Sparkles className="h-3 w-3" />
-                    <span>{t.brahmaLabel || 'Brahma Muhurtham'}</span>
+                    <span>{t.brahmaLabel || 'Pushkara & Brahma'}</span>
                   </p>
-                  <p className="mt-1 font-serif text-base font-bold text-[#FFF3C4]">
-                    {astro.brahmaStart} – {astro.brahmaEnd}
+                  <p className="mt-1 font-serif text-sm font-bold text-[#FFF3C4]">
+                    3:00 – 4:00 AM
                   </p>
                   <p className="mt-0.5 text-[10px] text-emerald-300/95">
-                    {t.brahmaAlignNote || '5:00 AM Vows fall inside this sacred window'}
+                    Pushkara Kalam · Brahma Muhurtham {astro.brahmaStart}
                   </p>
                 </div>
 

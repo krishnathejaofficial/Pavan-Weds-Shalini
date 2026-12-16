@@ -30,7 +30,10 @@ export default function EventsSection({ lang, t }) {
             day: 'numeric',
             month: 'long',
           });
-          const timeLabel = formatTimeIST(ev.date, lang);
+          const timeLabel =
+            ev.id === 'ph'
+              ? t.muhWindow || '3:00 AM – 4:00 AM (Pushkara Kalam)'
+              : formatTimeIST(ev.date, lang);
 
           return (
             <motion.div

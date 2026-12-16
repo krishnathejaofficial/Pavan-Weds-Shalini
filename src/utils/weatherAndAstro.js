@@ -88,10 +88,10 @@ export async function fetchWeddingWeather(signal) {
     ...decodeWmoCode(currJson.current?.weather_code ?? 1),
   };
 
-  // Pick ceremony-hour temperatures (index 18 = 6:00 PM on Day 1, index 29 = 5:00 AM on Day 2)
+  // Pick ceremony-hour temperatures (index 18 = 6:00 PM on Day 1, index 27 = 3:00 AM on Day 2)
   const hourlyTemps = dailyJson.hourly?.temperature_2m || [];
   const recEveningTemp = hourlyTemps[18] != null ? Math.round(hourlyTemps[18]) : null;
-  const muhMorningTemp = hourlyTemps[29] != null ? Math.round(hourlyTemps[29]) : null;
+  const muhMorningTemp = hourlyTemps[27] != null ? Math.round(hourlyTemps[27]) : null;
 
   const d = dailyJson.daily || {};
   const days = [0, 1].map((idx) => {
@@ -104,7 +104,7 @@ export async function fetchWeddingWeather(signal) {
 
     return {
       id: idx === 0 ? 'rec' : 'muh',
-      dateLabel: idx === 0 ? '25 Feb 2027 · Evening' : '26 Feb 2027 · 5:00 AM',
+      dateLabel: idx === 0 ? '25 Feb 2027 · Evening' : '26 Feb 2027 · 3:00 AM',
       ceremony: idx === 0 ? 'Grand Reception' : 'Shubha Muhurtham',
       minTemp: minT != null ? Math.round(minT) : '--',
       maxTemp: maxT != null ? Math.round(maxT) : '--',
