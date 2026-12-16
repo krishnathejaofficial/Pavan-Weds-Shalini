@@ -31,7 +31,7 @@ const fadeUp = (delay = 0) => ({
  * First Screen right after opening the Golden Temple Doors:
  * Couple Photo + Couple Names + Countdown / Wedding Day Live Mode + Calendar CTA.
  */
-export default function HeroSection({ t, unveiled, onToast, onActionSound }) {
+export default function HeroSection({ t, side = 'both', unveiled, onToast, onActionSound }) {
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
   const [previewLive, setPreviewLive] = useState(false);
 
@@ -113,7 +113,15 @@ export default function HeroSection({ t, unveiled, onToast, onActionSound }) {
             {t.heroEyebrow || 'Subha Vivaha Mahotsavam'}
           </p>
           <h1 className="gold-foil mt-1 font-serif text-[clamp(1.95rem,7.8vw,2.55rem)] font-semibold leading-tight tracking-wide">
-            {t.gshort} <span className="italic font-normal">&amp;</span> {t.bshort}
+            {side === 'bride' ? (
+              <>
+                {t.bshort} <span className="italic font-normal">&amp;</span> {t.gshort}
+              </>
+            ) : (
+              <>
+                {t.gshort} <span className="italic font-normal">&amp;</span> {t.bshort}
+              </>
+            )}
           </h1>
         </motion.div>
 

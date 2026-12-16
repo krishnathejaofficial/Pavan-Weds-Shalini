@@ -55,7 +55,26 @@ function drawCoverImage(ctx, img, x, y, w, h, focusY = 0.25) {
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) * focusY, dw, dh);
 }
 
-async function renderCouturePoster(canvas, { format, templateId, guestName }) {
+async function renderCouturePoster(canvas, { format, templateId, guestName, side = 'both' }) {
+  const isBrideFirst = side === 'bride';
+  const sideHeaderTe =
+    side === 'bride'
+      ? 'బండారు వారి పెళ్ళి పిలుపు'
+      : side === 'groom'
+        ? 'గద్దం వారి పెళ్ళి పిలుపు'
+        : 'గద్దం & బండారు వారి పెళ్ళి పిలుపు';
+  const sideHeaderEn =
+    side === 'bride'
+      ? 'BANDARU FAMILY WEDDING INVITATION'
+      : side === 'groom'
+        ? 'GADDAM FAMILY WEDDING INVITATION'
+        : 'GADDAM & BANDARU WEDDING INVITATION';
+  const sideTogether =
+    side === 'bride'
+      ? 'Together with the Bandaru & Gaddam Families'
+      : 'Together with the Gaddam & Bandaru Families';
+  const coupleDisplay = isBrideFirst ? 'Shalini  &  Pavan Krishna' : 'Pavan Krishna  &  Shalini';
+
   if (document.fonts) {
     try {
       await document.fonts.ready;
@@ -94,8 +113,8 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
     let y = isStory ? 445 : 242;
 
     ctx.fillStyle = '#9B1124';
-    ctx.font = `700 ${isStory ? 26 : 20}px "Noto Serif Telugu", "Plus Jakarta Sans", serif`;
-    ctx.fillText('శ్రీ రస్తు · శుభమస్తు · గద్దం వారి పెళ్ళి పిలుపు', cx, y);
+    ctx.font = `700 ${isStory ? 25 : 19}px "Noto Serif Telugu", "Plus Jakarta Sans", serif`;
+    ctx.fillText(`శ్రీ రస్తు · ${sideHeaderTe}`, cx, y);
 
     // Ganesha Medallion
     const cr = isStory ? 48 : 34;
@@ -131,36 +150,67 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
     archPath(ctx, cx - pw / 2 - 7, py - 7, pw + 14, ph + 14, 28);
     ctx.stroke();
 
-    // Formal Couple & Parents + Groom Grandparents Typography
+    // Formal Couple & Parents + Groom Grandparents Typography (orders Bride first if side==='bride')
     let ty = py + ph + (isStory ? 72 : 42);
-    ctx.fillStyle = '#6E0D1B';
-    ctx.font = `700 ${isStory ? 50 : 34}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Gaddam Pavan Krishna Reddy', cx, ty);
+    if (isBrideFirst) {
+      ctx.fillStyle = '#6E0D1B';
+      ctx.font = `700 ${isStory ? 50 : 34}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Bandaru Shalini Reddy', cx, ty);
 
-    ty += isStory ? 36 : 24;
-    ctx.fillStyle = '#5A0E17';
-    ctx.font = `italic ${isStory ? 24 : 17}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Son of late G. Vasu Reddy & G. Vanitha Reddy', cx, ty);
+      ty += isStory ? 36 : 24;
+      ctx.fillStyle = '#5A0E17';
+      ctx.font = `italic ${isStory ? 24 : 17}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Daughter of B. Munichandra Reddy & B. Sasi Kala', cx, ty);
 
-    ty += isStory ? 30 : 21;
-    ctx.fillStyle = '#6E0D1B';
-    ctx.font = `italic ${isStory ? 22 : 15.5}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Grandson of G. Penchul Reddy & G. Sujatha Reddy', cx, ty);
+      ty += isStory ? 44 : 28;
+      ctx.fillStyle = '#A81327';
+      ctx.font = `italic 700 ${isStory ? 34 : 24}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('&', cx, ty);
 
-    ty += isStory ? 42 : 26;
-    ctx.fillStyle = '#A81327';
-    ctx.font = `italic 700 ${isStory ? 34 : 24}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('&', cx, ty);
+      ty += isStory ? 46 : 30;
+      ctx.fillStyle = '#6E0D1B';
+      ctx.font = `700 ${isStory ? 50 : 34}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Gaddam Pavan Krishna Reddy', cx, ty);
 
-    ty += isStory ? 46 : 30;
-    ctx.fillStyle = '#6E0D1B';
-    ctx.font = `700 ${isStory ? 50 : 34}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Bandaru Shalini Reddy', cx, ty);
+      ty += isStory ? 36 : 24;
+      ctx.fillStyle = '#5A0E17';
+      ctx.font = `italic ${isStory ? 24 : 17}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Son of late G. Vasu Reddy & G. Vanitha Reddy', cx, ty);
 
-    ty += isStory ? 36 : 24;
-    ctx.fillStyle = '#5A0E17';
-    ctx.font = `italic ${isStory ? 24 : 17}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Daughter of B. Munichandra Reddy & B. Sasi Kala', cx, ty);
+      ty += isStory ? 30 : 21;
+      ctx.fillStyle = '#6E0D1B';
+      ctx.font = `italic ${isStory ? 22 : 15.5}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Grandson of G. Penchul Reddy & G. Sujatha Reddy', cx, ty);
+    } else {
+      ctx.fillStyle = '#6E0D1B';
+      ctx.font = `700 ${isStory ? 50 : 34}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Gaddam Pavan Krishna Reddy', cx, ty);
+
+      ty += isStory ? 36 : 24;
+      ctx.fillStyle = '#5A0E17';
+      ctx.font = `italic ${isStory ? 24 : 17}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Son of late G. Vasu Reddy & G. Vanitha Reddy', cx, ty);
+
+      ty += isStory ? 30 : 21;
+      ctx.fillStyle = '#6E0D1B';
+      ctx.font = `italic ${isStory ? 22 : 15.5}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Grandson of G. Penchul Reddy & G. Sujatha Reddy', cx, ty);
+
+      ty += isStory ? 42 : 26;
+      ctx.fillStyle = '#A81327';
+      ctx.font = `italic 700 ${isStory ? 34 : 24}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('&', cx, ty);
+
+      ty += isStory ? 46 : 30;
+      ctx.fillStyle = '#6E0D1B';
+      ctx.font = `700 ${isStory ? 50 : 34}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Bandaru Shalini Reddy', cx, ty);
+
+      ty += isStory ? 36 : 24;
+      ctx.fillStyle = '#5A0E17';
+      ctx.font = `italic ${isStory ? 24 : 17}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText('Daughter of B. Munichandra Reddy & B. Sasi Kala', cx, ty);
+    }
 
     // Sumuhurtham Crimson-Gold Banner
     ty += isStory ? 46 : 26;
@@ -223,14 +273,14 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
     let y = panelY + (isStory ? 74 : 52);
 
     ctx.fillStyle = '#F7E7B7';
-    ctx.font = `600 ${isStory ? 26 : 20}px "Noto Serif Telugu", "Plus Jakarta Sans", serif`;
-    ctx.fillText('గద్దం వారి పెళ్ళి పిలుపు', cx, y);
+    ctx.font = `600 ${isStory ? 25 : 19}px "Noto Serif Telugu", "Plus Jakarta Sans", serif`;
+    ctx.fillText(sideHeaderTe, cx, y);
 
-    y += isStory ? 34 : 26;
-    ctx.fillStyle = '#D4AF5A';
-    ctx.font = `600 ${isStory ? 17 : 13}px "Plus Jakarta Sans", sans-serif`;
+    y += isStory ? 36 : 26;
+    ctx.fillStyle = guestName ? '#FFF3C4' : '#D4AF5A';
+    ctx.font = `700 ${isStory ? (guestName ? 22 : 17) : (guestName ? 16 : 13)}px "Plus Jakarta Sans", sans-serif`;
     ctx.fillText(
-      guestName ? `CORDIAL INVITATION FOR ${guestName.toUpperCase()}` : 'GADDAM FAMILY WEDDING INVITATION',
+      guestName ? `CORDIAL INVITATION FOR ${guestName.toUpperCase()}` : sideHeaderEn,
       cx,
       y
     );
@@ -255,12 +305,12 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
     let ty = py + ph + (isStory ? 84 : 52);
     ctx.fillStyle = '#FFF6D6';
     ctx.font = `700 ${isStory ? 66 : 48}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Pavan Krishna  &  Shalini', cx, ty);
+    ctx.fillText(coupleDisplay, cx, ty);
 
     ty += isStory ? 44 : 32;
     ctx.fillStyle = '#EBD399';
     ctx.font = `italic ${isStory ? 26 : 19}px "Cormorant Garamond", Georgia, serif`;
-    ctx.fillText('Together with the Gaddam & Bandaru Families', cx, ty);
+    ctx.fillText(sideTogether, cx, ty);
 
     // Gold Hairline Divider
     ty += isStory ? 38 : 24;
@@ -327,8 +377,8 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
 
   y += isStory ? 74 : 56;
   ctx.fillStyle = '#EBD399';
-  ctx.font = `600 ${isStory ? 24 : 18}px "Noto Serif Telugu", "Plus Jakarta Sans", serif`;
-  ctx.fillText('గద్దం వారి పెళ్ళి పిలుపు  ·  SAVE THE DATE', cx, y);
+  ctx.font = `600 ${isStory ? 23 : 17}px "Noto Serif Telugu", "Plus Jakarta Sans", serif`;
+  ctx.fillText(`${sideHeaderTe}  ·  SAVE THE DATE`, cx, y);
 
   // Large Editorial Portrait
   const pw = isStory ? 660 : 450;
@@ -349,13 +399,13 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
   let ty = py + ph + (isStory ? 95 : 54);
   ctx.fillStyle = '#FFF7DB';
   ctx.font = `700 ${isStory ? 74 : 52}px "Cormorant Garamond", Georgia, serif`;
-  ctx.fillText('Pavan Krishna  &  Shalini', cx, ty);
+  ctx.fillText(coupleDisplay, cx, ty);
 
   ty += isStory ? 48 : 34;
-  ctx.fillStyle = '#D4AF5A';
-  ctx.font = `italic ${isStory ? 28 : 20}px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle = guestName ? '#FFF3C4' : '#D4AF5A';
+  ctx.font = `${guestName ? '700' : 'italic'} ${isStory ? 28 : 20}px "Cormorant Garamond", Georgia, serif`;
   ctx.fillText(
-    guestName ? `Cordial Invitation for ${guestName}` : 'Gaddam & Bandaru Families Invite You',
+    guestName ? `Cordial Invitation for ${guestName}` : sideTogether,
     cx,
     ty
   );
@@ -386,7 +436,7 @@ async function renderCouturePoster(canvas, { format, templateId, guestName }) {
   }
 }
 
-export default function InviteCardGenerator({ t, guestName, theme, onToast, onSuccessSound }) {
+export default function InviteCardGenerator({ t, guestName, side = 'both', theme, onToast, onSuccessSound }) {
   const [format, setFormat] = useState('story');
   const [templateId, setTemplateId] = useState('temple');
   const [previewUrl, setPreviewUrl] = useState('');
@@ -396,7 +446,7 @@ export default function InviteCardGenerator({ t, guestName, theme, onToast, onSu
   useEffect(() => {
     let active = true;
     if (!offscreenRef.current) offscreenRef.current = document.createElement('canvas');
-    renderCouturePoster(offscreenRef.current, { format, templateId, guestName })
+    renderCouturePoster(offscreenRef.current, { format, templateId, guestName, side })
       .then(() => {
         if (!active) return;
         setPreviewUrl(offscreenRef.current.toDataURL('image/png'));
@@ -405,7 +455,7 @@ export default function InviteCardGenerator({ t, guestName, theme, onToast, onSu
     return () => {
       active = false;
     };
-  }, [format, templateId, guestName, theme]);
+  }, [format, templateId, guestName, side, theme]);
 
   const exportBlob = () =>
     new Promise((resolve) => {

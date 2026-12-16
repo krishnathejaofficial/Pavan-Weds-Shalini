@@ -80,6 +80,11 @@ export default function App() {
     return param ? param.trim().slice(0, 40) : '';
   }, []);
 
+  const inviteSide = useMemo(() => {
+    const s = new URLSearchParams(window.location.search).get('side');
+    return s === 'bride' || s === 'groom' ? s : 'both';
+  }, []);
+
   const t = I18N[lang] || I18N.en;
 
   useEffect(() => {
@@ -199,7 +204,12 @@ export default function App() {
         <ParticleCanvas />
 
         {showIntro && (
-          <IntroGate guestName={guestName} t={t} onUnveil={handleUnveil} />
+          <IntroGate
+            guestName={guestName}
+            side={inviteSide}
+            t={t}
+            onUnveil={handleUnveil}
+          />
         )}
 
         <FloatingControls
@@ -220,6 +230,7 @@ export default function App() {
           {/* First Screen: Couple Photo, Names, Countdown/Live Mode & Calendar */}
           <HeroSection
             t={t}
+            side={inviteSide}
             unveiled={unveiled}
             onToast={showToast}
             onActionSound={playSoftTap}
@@ -229,6 +240,7 @@ export default function App() {
           <Cinematic3DFrame>
             <PatrikaSection
               lang={lang}
+              side={inviteSide}
               t={t}
               onFlipSound={playPageFlip}
               onRevealSound={playSparkleChime}
@@ -280,6 +292,7 @@ export default function App() {
             <InviteCardGenerator
               t={t}
               guestName={guestName}
+              side={inviteSide}
               theme={theme}
               onToast={showToast}
               onSuccessSound={playSparkleChime}
@@ -288,6 +301,7 @@ export default function App() {
 
           <ClosingSection
             t={t}
+            side={inviteSide}
             onToast={showToast}
             onReplayIntro={handleReplayIntro}
             onOpenAdmin={() => {

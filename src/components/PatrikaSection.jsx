@@ -6,9 +6,50 @@ import { formatIST, formatTimeIST } from '../utils/dateFormat';
 import { SectionHeader } from './RoyalOrnament';
 import { GopuramCrown } from './TempleFrames';
 
-export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, onTapSound }) {
+export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, onRevealSound, onTapSound }) {
   const [mode, setMode] = useState('scroll'); // 'scroll' | 'patrika'
   const [flipped, setFlipped] = useState(false);
+
+  const isBrideFirst = side === 'bride';
+  const patrikaFamilyTe =
+    side === 'bride'
+      ? 'బండారు వారి పెళ్ళి పిలుపు'
+      : side === 'groom'
+        ? 'గద్దం వారి పెళ్ళి పిలుపు'
+        : 'గద్దం & బండారు వారి పెళ్ళి పిలుపు';
+
+  const groomBlock = (compact = false) => (
+    <div>
+      <p
+        className={`font-serif font-bold leading-tight text-[#6E0D1B] ${
+          compact ? 'text-[15.5px]' : 'text-[16px]'
+        }`}
+      >
+        {t.gname}
+      </p>
+      <p className={`${compact ? 'text-[9.5px]' : 'text-[10px] leading-snug'} text-[#5A0E17]`}>
+        {t.son} <span className="font-semibold italic">{t.gpar}</span>
+      </p>
+      <p className={`${compact ? 'text-[9px]' : 'text-[9.5px] leading-snug'} text-[#6E0D1B]/90`}>
+        {t.gson} <span className="font-semibold italic">{t.ggrand}</span>
+      </p>
+    </div>
+  );
+
+  const brideBlock = (compact = false) => (
+    <div>
+      <p
+        className={`font-serif font-bold leading-tight text-[#6E0D1B] ${
+          compact ? 'text-[15.5px]' : 'text-[16px]'
+        }`}
+      >
+        {t.bname}
+      </p>
+      <p className={`${compact ? 'text-[9.5px]' : 'text-[10px] leading-snug'} text-[#5A0E17]`}>
+        {t.dau} <span className="font-semibold italic">{t.bpar}</span>
+      </p>
+    </div>
+  );
 
   const [unrolled, setUnrolled] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -162,10 +203,10 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
                   </div>
 
                   <p className="mt-3 font-serif text-xl font-bold text-[#7A0D1D] sm:text-2xl">
-                    గద్దం వారి పెళ్ళి పిలుపు
+                    {patrikaFamilyTe}
                   </p>
                   <p className="mt-1 font-serif text-lg font-semibold italic text-[#9B1124]">
-                    {t.gshort} &amp; {t.bshort}
+                    {isBrideFirst ? `${t.bshort} & ${t.gshort}` : `${t.gshort} & ${t.bshort}`}
                   </p>
 
                   <div className="my-2 h-px w-24 bg-gradient-to-r from-transparent via-[#A81327]/65 to-transparent" />
@@ -202,7 +243,7 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
               <div className="relative z-10 flex h-full flex-col items-center justify-between px-9 pb-[11.5%] pt-[20.5%] text-center text-[#4E0B14]">
                 <div>
                   <p className="text-[10.5px] font-bold tracking-[0.14em] text-[#9B1124]">
-                    శ్రీ గణేశాయ నమః · గద్దం వారి పెళ్ళి పిలుపు
+                    శ్రీ గణేశాయ నమః · {patrikaFamilyTe}
                   </p>
                   <p className="mt-0.5 text-[10px] font-semibold text-[#5A0E17]">
                     {t.together}
@@ -210,28 +251,9 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
                 </div>
 
                 <div className="w-full space-y-1 border-y border-[#B3162F]/35 py-2">
-                  <div>
-                    <p className="font-serif text-[16px] font-bold leading-tight text-[#6E0D1B]">
-                      {t.gname}
-                    </p>
-                    <p className="text-[10px] leading-snug text-[#5A0E17]">
-                      {t.son} <span className="font-semibold italic">{t.gpar}</span>
-                    </p>
-                    <p className="text-[9.5px] leading-snug text-[#6E0D1B]/90">
-                      {t.gson} <span className="font-semibold italic">{t.ggrand}</span>
-                    </p>
-                  </div>
-
+                  {isBrideFirst ? brideBlock(false) : groomBlock(false)}
                   <p className="font-serif text-xs font-bold italic text-[#B3162F]">&amp;</p>
-
-                  <div>
-                    <p className="font-serif text-[16px] font-bold leading-tight text-[#6E0D1B]">
-                      {t.bname}
-                    </p>
-                    <p className="text-[10px] leading-snug text-[#5A0E17]">
-                      {t.dau} <span className="font-semibold italic">{t.bpar}</span>
-                    </p>
-                  </div>
+                  {isBrideFirst ? groomBlock(false) : brideBlock(false)}
                 </div>
 
                 <div className="space-y-0.5">
@@ -297,22 +319,13 @@ export default function PatrikaSection({ lang, t, onFlipSound, onRevealSound, on
                   />
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9B1124]">
-                  శ్రీ రస్తు · గద్దం వారి పెళ్ళి పిలుపు
+                  శ్రీ రస్తు · {patrikaFamilyTe}
                 </p>
 
                 <div className="mt-1.5 w-full space-y-0.5 border-y border-[#9A7424]/40 py-1.5">
-                  <p className="font-serif text-[15.5px] font-bold text-[#6E0D1B]">{t.gname}</p>
-                  <p className="text-[9.5px] text-[#5A0E17]">
-                    {t.son} <span className="italic font-semibold">{t.gpar}</span>
-                  </p>
-                  <p className="text-[9px] text-[#6E0D1B]/90">
-                    {t.gson} <span className="italic font-semibold">{t.ggrand}</span>
-                  </p>
+                  {isBrideFirst ? brideBlock(true) : groomBlock(true)}
                   <p className="font-serif text-xs font-bold italic text-[#9A7424]">&amp;</p>
-                  <p className="font-serif text-[15.5px] font-bold text-[#6E0D1B]">{t.bname}</p>
-                  <p className="text-[9.5px] text-[#5A0E17]">
-                    {t.dau} <span className="italic font-semibold">{t.bpar}</span>
-                  </p>
+                  {isBrideFirst ? groomBlock(true) : brideBlock(true)}
                 </div>
 
                 <p className="mt-1.5 font-serif text-[12.5px] font-bold text-[#4E0B14]">

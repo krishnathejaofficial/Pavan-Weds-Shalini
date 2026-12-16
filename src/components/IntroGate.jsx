@@ -28,10 +28,24 @@ function GoldenDoorCarving({ side }) {
   );
 }
 
-export default function IntroGate({ guestName, t, onUnveil }) {
+export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [opening, setOpening] = useState(false);
+
+  const sideTitleTe =
+    side === 'bride'
+      ? t.sealTitleBrideTe || 'బండారు వారి పెళ్ళి పిలుపు'
+      : side === 'groom'
+        ? t.sealTitleGroomTe || 'గద్దం వారి పెళ్ళి పిలుపు'
+        : t.sealTitleTe || 'గద్దం & బండారు వారి పెళ్ళి పిలుపు';
+
+  const sideTitleSub =
+    side === 'bride'
+      ? t.sealTitleBrideSub || 'Bandaru Family Wedding Invitation'
+      : side === 'groom'
+        ? t.sealTitleGroomSub || 'Gaddam Family Wedding Invitation'
+        : t.sealTitleSub || 'Gaddam & Bandaru Wedding Invitation';
 
   useEffect(() => {
     let mounted = true;
@@ -158,10 +172,10 @@ export default function IntroGate({ guestName, t, onUnveil }) {
         >
           <div className="mb-3 space-y-0.5">
             <p className="gold-foil font-serif text-xl font-semibold tracking-wide sm:text-2xl">
-              {t.sealTitleTe || 'గద్దం వారి పెళ్ళి పిలుపు'}
+              {sideTitleTe}
             </p>
             <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#EBD399]/90">
-              {t.sealTitleSub || 'Gaddam Family Wedding Invitation'}
+              {sideTitleSub}
             </p>
           </div>
 
@@ -238,7 +252,15 @@ export default function IntroGate({ guestName, t, onUnveil }) {
 
           <div className="mt-4">
             <p className="gold-foil font-serif text-3xl font-semibold tracking-wider">
-              Pavan <span className="italic font-normal">&amp;</span> Shalini
+              {side === 'bride' ? (
+                <>
+                  Shalini <span className="italic font-normal">&amp;</span> Pavan
+                </>
+              ) : (
+                <>
+                  Pavan <span className="italic font-normal">&amp;</span> Shalini
+                </>
+              )}
             </p>
             <p className="mt-1 text-[11px] uppercase tracking-[0.24em] text-[#EBD399]/80">
               26 · 02 · 2027
@@ -248,12 +270,20 @@ export default function IntroGate({ guestName, t, onUnveil }) {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 rounded-full border border-[#D4AF5A]/50 bg-theme-surface/90 px-5 py-1.5 backdrop-blur-md"
+            className={`mt-4 backdrop-blur-md ${
+              guestName
+                ? 'rounded-2xl border-2 border-[#D4AF5A]/85 bg-theme-surface/95 px-6 py-2.5 shadow-[0_0_28px_rgba(212,175,90,0.32)] ring-1 ring-inset ring-[#FFF3C4]/25'
+                : 'rounded-full border border-[#D4AF5A]/50 bg-theme-surface/90 px-5 py-1.5'
+            }`}
           >
             {guestName ? (
               <>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF5A]">{t.for}</p>
-                <p className="font-serif text-base italic text-[#F7E7B7]">{guestName}</p>
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#D4AF5A]">
+                  {t.for}
+                </p>
+                <p className="gold-foil mt-0.5 font-serif text-xl font-bold tracking-wide sm:text-2xl">
+                  {guestName}
+                </p>
               </>
             ) : (
               <p className="font-serif text-sm italic tracking-wide text-[#F7E7B7]">

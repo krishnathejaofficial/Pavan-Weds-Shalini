@@ -4,7 +4,7 @@ import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { GoldDivider } from './RoyalOrnament';
 import { SacredMandala3D } from './HinduSymbols';
 
-export default function ClosingSection({ t, onToast, onReplayIntro, onOpenAdmin }) {
+export default function ClosingSection({ t, side = 'both', onToast, onReplayIntro, onOpenAdmin }) {
   const handleShare = async () => {
     const url = window.location.href.split('?')[0];
     const data = {
@@ -53,7 +53,9 @@ export default function ClosingSection({ t, onToast, onReplayIntro, onOpenAdmin 
 
         <GoldDivider className="my-4" />
 
-        <p className="font-serif text-base tracking-wide text-[#EBD399]">{t.love}</p>
+        <p className="font-serif text-base tracking-wide text-[#EBD399]">
+          {side === 'bride' ? t.loveBride || t.love : t.love}
+        </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
           {WEDDING_CONFIG.whatsapp && (
@@ -90,7 +92,7 @@ export default function ClosingSection({ t, onToast, onReplayIntro, onOpenAdmin 
         </div>
 
         <p className="mt-8 text-[10px] uppercase tracking-[0.26em] text-[#D4AF5A]/55">
-          Pavan Krishna &amp; Shalini · 2027
+          {side === 'bride' ? 'Shalini & Pavan Krishna' : 'Pavan Krishna & Shalini'} · 2027
         </p>
 
         <button

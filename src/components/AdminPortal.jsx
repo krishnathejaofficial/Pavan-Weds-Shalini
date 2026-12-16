@@ -33,17 +33,31 @@ import {
 } from '../utils/sheetsBackend';
 
 const HONORIFIC_CHIPS = ['& Family', 'Garu', 'Garu & Family', 'Uncle & Family', 'Mavaiah & Family'];
+const SIDE_OPTIONS = [
+  { id: 'groom', label: 'Groom Side · Gaddam' },
+  { id: 'bride', label: 'Bride Side · Bandaru' },
+];
 const LOCAL_PWD_KEY = 'wed_admin_pwd';
 
-function buildInviteMessage(name, lang, url, customNote) {
+function buildInviteMessage(name, lang, url, customNote, side = 'both') {
   const cleanName = name.trim() || 'Dear Family';
   const noteBlock = customNote.trim() ? `\n\n💌 ${customNote.trim()}` : '';
+  const isBride = side === 'bride';
+  const isGroom = side === 'groom';
 
   if (lang === 'te') {
+    const familyIntro = isBride
+      ? 'మా బండారు శాలిని రెడ్డి & గద్దం పవన్ కృష్ణ రెడ్డి'
+      : 'మా గద్దం పవన్ కృష్ణ రెడ్డి & బండారు శాలిని రెడ్డి';
+    const hostLine = isBride
+      ? 'బండారు కుటుంబం తరఫున'
+      : isGroom
+        ? 'గద్దం కుటుంబం తరఫున'
+        : 'గద్దం & బండారు కుటుంబాల తరఫున';
     return (
       `🙏 శ్రీ గణేశాయ నమః 🙏\n\n` +
       `ఆత్మీయ ${cleanName} గారికి,\n\n` +
-      `మా గద్దం పవన్ కృష్ణ రెడ్డి & బండారు శాలిని రెడ్డి వివాహ మహోత్సవానికి మీకు హృదయపూర్వక ఆహ్వానం!\n\n` +
+      `${hostLine} ${familyIntro} వివాహ మహోత్సవానికి మీకు హృదయపూర్వక ఆహ్వానం!\n\n` +
       `✨ రిసెప్షన్: గురువారం, 25 ఫిబ్రవరి 2027 · సా. 6:00 గం.\n` +
       `🕉️ శుభ ముహూర్తం: శుక్రవారం, 26 ఫిబ్రవరి 2027 · తె. 3:00 – 4:00 (పుష్కర కాలం)\n` +
       `📍 వేదిక: K.V.C మహల్, మధరపాక్కం` +
@@ -52,10 +66,15 @@ function buildInviteMessage(name, lang, url, customNote) {
     );
   }
   if (lang === 'hi') {
+    const hostLine = isBride
+      ? 'बंडारू परिवार की ओर से शालिनी एवं पवन कृष्ण'
+      : isGroom
+        ? 'गड्डम परिवार की ओर से पवन कृष्ण एवं शालिनी'
+        : 'गड्डम एवं बंडारू परिवार की ओर से पवन कृष्ण एवं शालिनी';
     return (
       `🙏 श्री गणेशाय नमः 🙏\n\n` +
       `सादर ${cleanName},\n\n` +
-      `गड्डम पवन कृष्ण रेड्डी एवं बंडारू शालिनी रेड्डी के शुभ विवाह में आपका हार्दिक स्वागत है!\n\n` +
+      `${hostLine} के शुभ विवाह में आपका हार्दिक स्वागत है!\n\n` +
       `✨ भव्य रिसेप्शन: 25 फरवरी 2027 · शाम 6:00 बजे\n` +
       `🕉️ शुभ मुहूर्त: 26 फरवरी 2027 · प्रातः 3:00 – 4:00 (पुष्कर काल)\n` +
       `📍 स्थल: K.V.C महल, मधरपाक्कम` +
@@ -64,10 +83,15 @@ function buildInviteMessage(name, lang, url, customNote) {
     );
   }
   if (lang === 'ta') {
+    const hostLine = isBride
+      ? 'பண்டாரு குடும்பத்தின் சார்பில் ஷாலினி & பவன் கிருஷ்ணா'
+      : isGroom
+        ? 'கத்தம் குடும்பத்தின் சார்பில் பவன் கிருஷ்ணா & ஷாலினி'
+        : 'கத்தம் & பண்டாரு குடும்பங்களின் சார்பில் பவன் கிருஷ்ணா & ஷாலினி';
     return (
       `🙏 ஸ்ரீ கணேசாய நமஹ 🙏\n\n` +
       `அன்புள்ள ${cleanName},\n\n` +
-      `பவன் கிருஷ்ணா & ஷாலினி திருமண விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்!\n\n` +
+      `${hostLine} திருமண விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்!\n\n` +
       `✨ வரவேற்பு: 25 பிப்ரவரி 2027 · மாலை 6:00 மணி\n` +
       `🕉️ சுப முகூர்த்தம்: 26 பிப்ரவரி 2027 · அதிகாலை 3:00 – 4:00 (புஷ்கர காலம்)\n` +
       `📍 இடம்: K.V.C மஹால், மதரபாக்கம்` +
@@ -75,10 +99,15 @@ function buildInviteMessage(name, lang, url, customNote) {
       `\n\nஉங்களுக்கான சிறப்பு அழைப்பிதழை இங்கே காண்க:\n${url}`
     );
   }
+  const hostLine = isBride
+    ? 'the Bandaru family invites you to the wedding of Shalini & Pavan Krishna'
+    : isGroom
+      ? 'the Gaddam family invites you to the wedding of Pavan Krishna & Shalini'
+      : 'the Gaddam & Bandaru families invite you to the wedding of Pavan Krishna & Shalini';
   return (
     `🙏 Sri Ganeshaya Namah 🙏\n\n` +
     `Dear ${cleanName},\n\n` +
-    `With immense joy, the Gaddam & Bandaru families invite you to the wedding of Pavan Krishna & Shalini!\n\n` +
+    `With immense joy, ${hostLine}!\n\n` +
     `✨ Grand Reception: Thu, 25 Feb 2027 · 6:00 PM onwards\n` +
     `🕉️ Shubha Muhurtham: Fri, 26 Feb 2027 · 3:00 – 4:00 AM (Pushkara Kalam)\n` +
     `📍 Venue: K.V.C Mahal, Madharapakkam` +
@@ -103,8 +132,9 @@ export default function AdminPortal({
 
   const [adminTab, setAdminTab] = useState('invites'); // 'invites' | 'moderation' | 'maintenance'
 
-  // Invite Builder State (Default language: English as requested)
+  // Invite Builder State (Default language: English; Default side: Groom Side)
   const [guestInput, setGuestInput] = useState('');
+  const [inviteSide, setInviteSide] = useState('groom');
   const [selectedLang, setSelectedLang] = useState('en');
   const [phoneInput, setPhoneInput] = useState('');
   const [emailInput, setEmailInput] = useState('');
@@ -137,13 +167,14 @@ export default function AdminPortal({
     const params = new URLSearchParams();
     if (guestInput.trim()) params.set('to', guestInput.trim());
     if (selectedLang) params.set('lang', selectedLang);
+    params.set('side', inviteSide);
     const qs = params.toString();
     return qs ? `${baseUrl}?${qs}` : baseUrl;
-  }, [baseUrl, guestInput, selectedLang]);
+  }, [baseUrl, guestInput, selectedLang, inviteSide]);
 
   const inviteText = useMemo(
-    () => buildInviteMessage(guestInput, selectedLang, personalUrl, customNote),
-    [guestInput, selectedLang, personalUrl, customNote]
+    () => buildInviteMessage(guestInput, selectedLang, personalUrl, customNote, inviteSide),
+    [guestInput, selectedLang, personalUrl, customNote, inviteSide]
   );
 
   if (!open) return null;
@@ -203,7 +234,7 @@ export default function AdminPortal({
     if (!clean) return;
     setRecentList((prev) => {
       const next = [
-        { name: clean, lang: selectedLang, url: personalUrl },
+        { name: clean, lang: selectedLang, side: inviteSide, url: personalUrl },
         ...prev.filter((item) => item.name !== clean),
       ].slice(0, 8);
       try {
@@ -494,6 +525,30 @@ export default function AdminPortal({
                   </div>
                 </div>
 
+                {/* Invitation Family Side Selector */}
+                <div>
+                  <label className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF5A]">
+                    <Users className="h-3.5 w-3.5" />
+                    <span>Invitation Side</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {SIDE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setInviteSide(opt.id)}
+                        className={`rounded-xl border py-2 text-[10.5px] font-semibold transition ${
+                          inviteSide === opt.id
+                            ? 'border-[#D4AF5A] bg-[#D4AF5A] text-theme-surface shadow'
+                            : 'border-[#D4AF5A]/30 bg-theme-deep/85 text-[#EBD399]/80'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Language Selector (English default) */}
                 <div>
                   <label className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF5A]">
@@ -660,6 +715,7 @@ export default function AdminPortal({
                           onClick={() => {
                             setGuestInput(item.name);
                             setSelectedLang(item.lang || 'en');
+                            setInviteSide(item.side === 'bride' ? 'bride' : 'groom');
                           }}
                           className="rounded-full border border-[#D4AF5A]/30 bg-theme-deep/80 px-2.5 py-0.5 text-[9.5px] text-[#F7E7B7]"
                         >
