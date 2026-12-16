@@ -8,6 +8,7 @@ export const WEDDING_CONFIG = {
   reception: '2027-02-25T18:00:00+05:30',
   venueName: 'K.V.C Mahal',
   venueCity: 'Madharapakkam',
+  venueCoords: { lat: 13.4471, lon: 80.0046 },
   address: 'K.V.C Mahal, Sathyavedu - Madharapakkam Road, Madharapakkam',
   mapsUrl: 'https://maps.app.goo.gl/ux8zsA4VPV7qWZoPA?g_st=ac',
   // Leave '' to hide the WhatsApp RSVP button, or set e.g. '919876543210'
@@ -20,6 +21,8 @@ export const WEDDING_CONFIG = {
     templeDoors: '/images/temple-golden-doors.jpg',
     tirumalaTemple: '/images/mandap-palace.jpg', // Replace with /images/tirumala-temple.jpg when generated
     stationeryBg: '/images/stationery-bg.jpg',
+    patrikaBg: '/images/patrika-traditional-bg.jpg',
+    socialPosterBg: '/images/social-card-royal-bg.jpg',
     mandapPalace: '/images/mandap-palace.jpg',
     receptionPalace: '/images/reception-palace.jpg',
     sacredMandala: '/images/sacred-mandala-blue.jpg',
@@ -83,10 +86,42 @@ export const WEDDING_CONFIG = {
   ],
   // Outstation travel hubs to K.V.C Mahal, Madharapakkam
   travelHubs: [
-    { id: 'maa', iconName: 'Plane', dist: '~72 km', time: '1 hr 45 min', route: 'via NH16 & Periyapalayam' },
-    { id: 'tir', iconName: 'Plane', dist: '~75 km', time: '1 hr 45 min', route: 'via Sathyavedu Main Rd' },
-    { id: 'gpd', iconName: 'Train', dist: '~24 km', time: '35 min', route: 'Nearest major rail hub' },
-    { id: 'mas', iconName: 'Train', dist: '~64 km', time: '1 hr 35 min', route: 'Chennai Central · NH16' },
+    {
+      id: 'maa',
+      iconName: 'Plane',
+      dist: '~72 km',
+      time: '1 hr 45 min',
+      route: 'via NH16 & Periyapalayam',
+      lat: 12.9822,
+      lon: 80.1636,
+    },
+    {
+      id: 'tir',
+      iconName: 'Plane',
+      dist: '~75 km',
+      time: '1 hr 45 min',
+      route: 'via Sathyavedu Main Rd',
+      lat: 13.6378,
+      lon: 79.5472,
+    },
+    {
+      id: 'gpd',
+      iconName: 'Train',
+      dist: '~24 km',
+      time: '35 min',
+      route: 'Nearest major rail hub',
+      lat: 13.4096,
+      lon: 80.1236,
+    },
+    {
+      id: 'mas',
+      iconName: 'Train',
+      dist: '~64 km',
+      time: '1 hr 35 min',
+      route: 'Chennai Central · NH16',
+      lat: 13.0825,
+      lon: 80.2750,
+    },
   ],
   // Story gallery: p1–p7 (p8 removed; shuffled automatically on each visit)
   photos: [

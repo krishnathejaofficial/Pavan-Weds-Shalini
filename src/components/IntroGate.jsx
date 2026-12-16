@@ -156,9 +156,14 @@ export default function IntroGate({ guestName, t, onUnveil }) {
           transition={{ duration: 0.6 }}
           className="relative z-10 flex w-full flex-col items-center px-5 pt-14 text-center"
         >
-          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.26em] text-[#D4AF5A]">
-            {t.blessing}
-          </p>
+          <div className="mb-3 space-y-0.5">
+            <p className="gold-foil font-serif text-xl font-semibold tracking-wide sm:text-2xl">
+              {t.sealTitleTe || 'గద్దం వారి పెళ్ళి పిలుపు'}
+            </p>
+            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#EBD399]/90">
+              {t.sealTitleSub || 'Gaddam Family Wedding Invitation'}
+            </p>
+          </div>
 
           <button
             type="button"

@@ -72,3 +72,22 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Custom Leaflet Royal Theme styling */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: #0b182e;
+}
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(7, 20, 43, 0.78) !important;
+  color: rgba(235, 211, 153, 0.85) !important;
+}
+.leaflet-control-attribution a {
+  color: #f7e7b7 !important;
+}
+.leaflet-bar a {
+  background-color: #0b1c3d !important;
+  color: #f7e7b7 !important;
+  border-color: rgba(212, 175, 90, 0.5) !important;
+}

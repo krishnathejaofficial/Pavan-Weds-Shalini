@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Film, Play, Sparkles } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { SectionHeader } from './RoyalOrnament';
+import { GopuramCrown, TemplePillarCorners } from './TempleFrames';
 
 const TRAILER_FRAMES = [
   { src: '/assets/photos/p4.jpg', pos: '50% 35%' },
@@ -31,6 +32,7 @@ export default function EngagementVideoSection({ t, onPlayVideo }) {
 
   return (
     <section id="engagement-film" className="relative z-10 px-4 py-12">
+      <GopuramCrown className="mb-1" />
       <SectionHeader
         eyebrow={t.videoEyebrow}
         title={t.videoTitle}
@@ -44,6 +46,7 @@ export default function EngagementVideoSection({ t, onPlayVideo }) {
         transition={{ duration: 0.7 }}
         className="relative rounded-3xl border border-[#D4AF5A]/65 bg-theme-card/95 p-3 shadow-[0_26px_65px_rgba(0,0,0,0.75)] ring-1 ring-inset ring-white/10"
       >
+        <TemplePillarCorners />
         {/* Top Cinema Strip Header */}
         <div className="mb-2.5 flex items-center justify-between px-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#EBD399]">
           <span className="inline-flex items-center gap-1.5">

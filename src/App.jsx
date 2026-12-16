@@ -13,11 +13,10 @@ import HeroSection from './components/HeroSection';
 import PatrikaSection from './components/PatrikaSection';
 import PushpanjaliBar from './components/PushpanjaliBar';
 import PushpanjaliOverlay from './components/PushpanjaliOverlay';
-import SaveTheDateSection from './components/SaveTheDateSection';
 import EventsSection from './components/EventsSection';
+import CelestialWeatherSection from './components/CelestialWeatherSection';
 import EngagementVideoSection from './components/EngagementVideoSection';
 import StorySection from './components/StorySection';
-import ReceptionSection from './components/ReceptionSection';
 import InviteCardGenerator from './components/InviteCardGenerator';
 import VenueSection from './components/VenueSection';
 import ClosingSection from './components/ClosingSection';
@@ -136,7 +135,6 @@ export default function App() {
       {/* Dedicated Mobile-Phone-Screen Stage */}
       <div className="royal-surface relative mx-auto min-h-[100dvh] w-full max-w-[440px] overflow-x-clip shadow-[0_0_95px_rgba(0,0,0,0.85)] md:border-x md:border-[#D4AF5A]/25">
         <CinemaBackdrop />
-        {/* Subtle 3D WebGL Floating Temple Lanterns & Embers strictly behind main */}
         <ThreeLanternsCanvas />
         <ParticleCanvas />
 
@@ -159,14 +157,21 @@ export default function App() {
         />
 
         <main className="relative z-20 isolate">
-          {/* First Screen: Couple Photo, Names & Marriage Countdown */}
-          <HeroSection t={t} unveiled={unveiled} />
+          {/* First Screen: Couple Photo, Names, Countdown/Live Mode & Calendar */}
+          <HeroSection
+            t={t}
+            unveiled={unveiled}
+            onToast={showToast}
+            onActionSound={playSoftTap}
+          />
 
-          {/* Second Screen (right below Hero): Traditional Telugu Lagna Patrika Flip-Book & Sacred Rituals */}
+          {/* Second Screen: Decorated Telugu Lagna Patrika & Royal Scroll */}
           <Cinematic3DFrame>
             <PatrikaSection
+              lang={lang}
               t={t}
               onFlipSound={playPageFlip}
+              onRevealSound={playSparkleChime}
               onTapSound={playSoftTap}
             />
           </Cinematic3DFrame>
@@ -176,16 +181,11 @@ export default function App() {
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
-            <SaveTheDateSection
-              lang={lang}
-              t={t}
-              onToast={showToast}
-              onRevealSound={playSparkleChime}
-            />
+            <EventsSection lang={lang} t={t} />
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
-            <EventsSection lang={lang} t={t} />
+            <CelestialWeatherSection t={t} />
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
@@ -197,7 +197,7 @@ export default function App() {
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
-            <ReceptionSection lang={lang} t={t} />
+            <VenueSection t={t} onToast={showToast} />
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
@@ -208,10 +208,6 @@ export default function App() {
               onToast={showToast}
               onSuccessSound={playSparkleChime}
             />
-          </Cinematic3DFrame>
-
-          <Cinematic3DFrame>
-            <VenueSection t={t} onToast={showToast} />
           </Cinematic3DFrame>
 
           <ClosingSection

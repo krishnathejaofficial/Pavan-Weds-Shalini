@@ -4,6 +4,7 @@ import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { formatIST, formatTimeIST } from '../utils/dateFormat';
 import { SectionHeader } from './RoyalOrnament';
 import Tilt3DCard from './Tilt3DCard';
+import { LotusGarlandDivider, TemplePillarCorners } from './TempleFrames';
 
 const ICONS = {
   Sun,
@@ -18,6 +19,7 @@ export default function EventsSection({ lang, t }) {
 
   return (
     <section id="festivities" className="relative z-10 px-4 py-14">
+      <LotusGarlandDivider className="mb-1" />
       <SectionHeader eyebrow="25 – 26 Feb 2027" title={t.fest} subtitle={t.festSub} />
 
       <div className="space-y-5">
@@ -49,7 +51,7 @@ export default function EventsSection({ lang, t }) {
                   className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-theme-outer/35 via-theme-deep/75 to-theme-outer/98" />
-                <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-[#D4AF5A]/45" />
+                <TemplePillarCorners />
 
                 {/* Clean Top Icon Badge */}
                 <div className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF5A]/65 bg-theme-surface/90 text-[#F7E7B7] shadow-lg backdrop-blur-md">

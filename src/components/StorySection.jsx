@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Expand, Shuffle, X } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { SectionHeader } from './RoyalOrnament';
+import { LotusGarlandDivider, TemplePillarCorners } from './TempleFrames';
 
 function shuffleArray(items) {
   const arr = [...items];
@@ -59,6 +60,7 @@ export default function StorySection({ t }) {
   return (
     <section id="story" className="relative z-10 py-14">
       <div className="px-4">
+        <LotusGarlandDivider className="mb-1" />
         <SectionHeader
           eyebrow={`${t.gshort} & ${t.bshort}`}
           title={t.story}
@@ -82,6 +84,7 @@ export default function StorySection({ t }) {
               className="group relative w-[275px] shrink-0 snap-center overflow-hidden rounded-3xl border border-[#D4AF5A]/50 bg-theme-deep text-left shadow-[0_18px_45px_rgba(0,0,0,0.6)] focus:outline-none"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden">
+                <TemplePillarCorners />
                 <img
                   src={photo.src}
                   alt={t.cap[photo.captionIdx ?? idx] || ''}
