@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, CalendarPlus, ChevronDown, MapPin, Radio, RotateCcw, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { CalendarPlus, ChevronDown, MapPin, Radio } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { downloadWeddingICS } from '../utils/dateFormat';
 import { SacredMandala3D, TempleToranStrip } from './HinduSymbols';
+import GoldDateScratchReveal from './GoldDateScratchReveal';
 import Tilt3DCard from './Tilt3DCard';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -34,26 +35,6 @@ const fadeUp = (delay = 0) => ({
 export default function HeroSection({ t, side = 'both', unveiled, onToast, onActionSound, onRevealSound }) {
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
   const [previewLive, setPreviewLive] = useState(false);
-  const [dateRevealed, setDateRevealed] = useState(false);
-  const [scratchPct, setScratchPct] = useState(0);
-
-  const revealSpecialDate = (e) => {
-    if (dateRevealed) return;
-    setScratchPct(100);
-    setDateRevealed(true);
-    onRevealSound?.();
-    const rect = e?.currentTarget?.getBoundingClientRect?.();
-    window.dispatchEvent(
-      new CustomEvent('wedding-burst', {
-        detail: {
-          shower: true,
-          count: 48,
-          x: rect ? rect.left + rect.width / 2 : Math.min(window.innerWidth, 440) / 2,
-          y: rect ? rect.top + rect.height / 2 : window.innerHeight * 0.55,
-        },
-      })
-    );
-  };
 
   const istToday = getISTDateKey();
   const isActualWeddingDay = istToday === '2027-02-25' || istToday === '2027-02-26';
@@ -222,116 +203,12 @@ export default function HeroSection({ t, side = 'both', unveiled, onToast, onAct
           )}
         </motion.div>
 
-        {/* Interactive Special Date Reveal Card */}
+        {/* Real Canvas Gold-Foil Scratch Card to Reveal Wedding Dates */}
         <motion.div
           {...(unveiled ? fadeUp(0.5) : {})}
-          className="mt-4 w-full max-w-[340px]"
+          className="mt-4 flex w-full justify-center"
         >
-          <AnimatePresence mode="wait">
-            {!dateRevealed ? (
-              <motion.button
-                key="sealed-date"
-                type="button"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.04, filter: 'blur(4px)' }}
-                onClick={revealSpecialDate}
-                onPointerMove={(e) => {
-                  if (e.buttons === 1 || e.pointerType === 'touch') {
-                    setScratchPct((p) => {
-                      const next = p + 18;
-                      if (next >= 100) revealSpecialDate(e);
-                      return next;
-                    });
-                  }
-                }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                className="group relative w-full overflow-hidden rounded-2xl border-2 border-[#FFF3C4]/80 bg-gradient-to-r from-[#B88428] via-[#F7E7B7] to-[#C89432] p-3.5 text-[#3F0812] shadow-[0_12px_34px_rgba(212,175,90,0.45)]"
-              >
-                {/* Animated Metallic Sheen */}
-                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
-
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#5A0E17]/30 bg-[#5A0E17] text-[#FFF3C4] shadow-md">
-                    <Sparkles className="h-4 w-4 animate-pulse" />
-                  </div>
-
-                  <div className="flex-1 text-left">
-                    <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#5A0E17]/85">
-                      {t.std || 'Save the Date'}
-                    </p>
-                    <p className="font-serif text-[15px] font-bold leading-tight text-[#3A060F]">
-                      {t.scratchHint || 'Tap or Rub Gold Seal to Reveal Date'}
-                    </p>
-                  </div>
-
-                  <span className="shrink-0 rounded-full bg-[#5A0E17] px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#FFF3C4] shadow">
-                    Reveal
-                  </span>
-                </div>
-
-                {scratchPct > 0 && scratchPct < 100 && (
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#5A0E17]/20">
-                    <div
-                      className="h-full bg-[#5A0E17] transition-all duration-100"
-                      style={{ width: `${scratchPct}%` }}
-                    />
-                  </div>
-                )}
-              </motion.button>
-            ) : (
-              <motion.div
-                key="revealed-date"
-                initial={{ opacity: 0, scale: 0.9, rotateX: -12 }}
-                animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-                transition={{ type: 'spring', stiffness: 170, damping: 18 }}
-                className="relative overflow-hidden rounded-2xl border border-[#D4AF5A]/80 bg-theme-card/95 p-3 shadow-[0_14px_40px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#FFF3C4]/15"
-              >
-                <div className="mb-2 flex items-center justify-between px-1">
-                  <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#D4AF5A]">
-                    <Calendar className="h-3 w-3" />
-                    <span>February 2027 · Shubha Dates</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setScratchPct(0);
-                      setDateRevealed(false);
-                    }}
-                    title="Seal again"
-                    className="rounded-full p-1 text-[#EBD399]/60 hover:text-[#FFF3C4]"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-xl border border-[#D4AF5A]/45 bg-theme-deep/90 px-2.5 py-2 text-center">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#D4AF5A]">
-                      Thu · 25 Feb
-                    </p>
-                    <p className="mt-0.5 font-serif text-sm font-bold text-[#FFF3C4]">
-                      Reception · 6 PM
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#D4AF5A]/70 bg-gradient-to-b from-theme-elevated/90 to-theme-deep px-2.5 py-2 text-center">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#FDE68A]">
-                      Fri · 26 Feb
-                    </p>
-                    <p className="mt-0.5 font-serif text-sm font-bold text-[#FFF3C4]">
-                      Muhurtham · 3–4 AM
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D4AF5A]/30 bg-theme-deep/75 px-3 py-1 text-[10.5px] font-medium text-[#F7E7B7]">
-                  <MapPin className="h-3 w-3 text-[#D4AF5A]" />
-                  <span>{WEDDING_CONFIG.venueName} · {WEDDING_CONFIG.venueCity}</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <GoldDateScratchReveal t={t} onRevealSound={onRevealSound} />
         </motion.div>
 
         {/* Calendar & Live Mode Controls (brought directly onto the First Screen) */}
