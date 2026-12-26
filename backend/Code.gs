@@ -52,6 +52,8 @@ const TABS = {
     title: 'Extras_Gifts',
     headers: ['Reference', 'Created', 'Side', 'Name', 'Mobile', 'Email', 'Amount', 'Message', 'Status', 'UTR / Txn ID', 'Paid Marked At', 'Received At', 'Thanked', 'Invite ID', 'Flag'],
   },
+  // Every step of every payment, in order: QR requested → guest says paid → family confirms → email sent
+  log: { title: 'Payment_Log', headers: ['Time', 'Reference', 'Side', 'Name', 'Amount', 'Event', 'Details'] },
 };
 
 const GIFT_STATUSES = ['Initiated', 'Paid (guest confirmed)', 'Received', 'Not received', 'Duplicate'];
@@ -119,7 +121,7 @@ function doPost(e) {
         return json_({ ok: true, invites: readRows_('invites') });
       case 'adminGetGifts':
         requireAdmin_(body.password);
-        return json_({ ok: true, gifts: readRows_('gifts') });
+        return json_({ ok: true, gifts: readRows_('gifts'), sheetUrl: ss_().getUrl() });
       case 'adminGetGiftConfig':
         requireAdmin_(body.password);
         return json_({ ok: true, config: readSettings_() });
@@ -402,6 +404,9 @@ function styleAllSheets_() {
   styleTab_(invites, { widths: [85, 180, 70, 75, 115, 140, 60, 140, 140, 140], center: [1, 3, 4, 7], text: [5] });
   invitesRules_(invites);
   styleTab_(tab_('settings'), { widths: [160, 260] });
+  const log = tab_('log');
+  styleTab_(log, { widths: [150, 105, 70, 160, 90, 200, 320], wrap: [7], center: [2, 3], money: [5] });
+  logRules_(log);
   buildSummary_();
 }
 
@@ -470,6 +475,36 @@ function giftRules_(sh) {
   );
   sh.getRange(L('Status') + '2:' + L('Status') + rows).setFontWeight('bold');
   sh.getRange(L('Reference') + '2:' + L('Reference') + rows).setFontFamily('Courier New').setFontWeight('bold');
+}
+
+function logRules_(sh) {
+  const rows = Math.max(sh.getMaxRows(), 500);
+  const all = sh.getRange('A2:G' + rows);
+  const rule = function (text, bg, color) {
+    return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=ISNUMBER(SEARCH("' + text + '",$F2))')
+      .setBackground(bg).setFontColor(color).setRanges([all]).build();
+  };
+  sh.setConditionalFormatRules([
+    rule('duplicate', PALETTE.red, PALETTE.redText),
+    rule('Received', PALETTE.green, PALETTE.greenText),
+    rule('email', '#E3ECFA', '#1F3F7A'),
+    rule('paid', PALETTE.amber, PALETTE.amberText),
+  ]);
+}
+
+// Adds one line to the Payment_Log tab (never stops the main action if it fails)
+function logGift_(rec, event, details) {
+  try {
+    tab_('log').appendRow([
+      now_(),
+      rec['Reference'] || '',
+      rec['Side'] || '',
+      safe_(rec['Name'] || ''),
+      rec['Amount'] ? Number(String(rec['Amount']).replace(/[^\d.]/g, '')) || '' : '',
+      event,
+      safe_(details || ''),
+    ]);
+  } catch (err) {}
 }
 
 function invitesRules_(sh) {
@@ -680,6 +715,11 @@ function giftIntent_(b) {
   sh.appendRow(H.map(function (h) { return record[h] !== undefined ? record[h] : ''; }));
 
   if (token) cache.put('gtok_' + token, ref, 21600);
+  logGift_(record, 'QR requested', [
+    'Mobile ' + (mobile || '-'),
+    'Email ' + (email || '-'),
+    record['Flag'] ? '⚠ ' + record['Flag'] : '',
+  ].filter(Boolean).join(' · '));
   return reply(sh.getLastRow(), false);
 }
 
@@ -713,6 +753,10 @@ function giftPaid_(b) {
   // Tapped "I have paid" twice: the record is updated once and emails go out only the first time
   if (alreadyMarked) return { ok: true, ref: ref, status: rec['Status'], repeat: true };
 
+  logGift_(rec, 'Guest marked paid', 'UTR ' + (rec['UTR / Txn ID'] || 'not given'));
+
+  // Only the FAMILY is told now. The guest's thank-you email goes out after the family confirms
+  // the money has actually arrived (Family Admin → Gifts → Received).
   const settings = readSettings_();
   try {
     if (settings.notifyEmail) {
@@ -723,18 +767,10 @@ function giftPaid_(b) {
         htmlBody: familyEmailHtml_(rec),
         name: 'Pavan & Shalini Wedding',
       });
-    }
-    if (settings.guestEmailReceipt !== 'no' && rec['Email']) {
-      MailApp.sendEmail({
-        to: String(rec['Email']),
-        subject: 'Thank you for your blessings 🙏 Pavan Krishna & Shalini',
-        body: plainGift_(rec, 'Thank you for your loving blessings. The family will confirm once it reflects in their account.'),
-        htmlBody: guestEmailHtml_(rec, false),
-        name: 'Gaddam & Bandaru Families',
-      });
+      logGift_(rec, 'Family alert email sent', settings.notifyEmail);
     }
   } catch (err) {
-    // Mail quota or permission issue: the gift is still recorded
+    logGift_(rec, 'Family alert email failed', String((err && err.message) || err));
   }
   return { ok: true, ref: ref, status: rec['Status'] };
 }
@@ -756,24 +792,34 @@ function updateGift_(b) {
     }
   }
   if (b.thanked) sh.getRange(row, col('Thanked')).setValue('Yes · ' + now_() + (b.thankedVia ? ' · ' + cleanText_(b.thankedVia, 12) : ''));
-  const rec = rowObject_(sh, row, H);
+  let rec = rowObject_(sh, row, H);
+  if (b.status && b.status !== before) logGift_(rec, b.status === 'Received' ? 'Received · confirmed by family' : 'Status → ' + b.status, 'Was: ' + before);
+  if (b.thanked) logGift_(rec, 'Thanked via ' + cleanText_(b.thankedVia || '', 12), '');
 
-  // Family confirmed it arrived: send the guest a "received with thanks" email (once)
+  // Family confirmed the money arrived: send the guest a decorated thank-you receipt (only once)
+  let emailed = '';
   if (b.status === 'Received' && before !== 'Received' && rec['Email']) {
     const settings = readSettings_();
-    if (settings.guestEmailReceipt !== 'no') {
+    const alreadySent = /Email sent/.test(String(rec['Thanked']));
+    if (settings.guestEmailReceipt !== 'no' && !alreadySent) {
       try {
         MailApp.sendEmail({
           to: String(rec['Email']),
-          subject: 'Your blessings have reached us 🙏 Pavan Krishna & Shalini',
-          body: plainGift_(rec, 'Your Chadivimpulu has been received by the family. Thank you!'),
-          htmlBody: guestEmailHtml_(rec, true),
-          name: 'Gaddam & Bandaru Families',
+          subject: '🙏 Dhanyavadalu, ' + rec['Name'] + ' · Your blessings have reached Pavan Krishna & Shalini',
+          body: plainGift_(rec, 'Dear ' + rec['Name'] + ', your Chadivimpulu has been received by the family. Thank you for your blessings!'),
+          htmlBody: receivedEmailHtml_(rec),
+          name: rec['Side'] === 'Bride' ? 'Bandaru Family' : 'Gaddam Family',
         });
-      } catch (err) {}
+        emailed = String(rec['Email']);
+        sh.getRange(row, col('Thanked')).setValue('Email sent · ' + now_());
+        rec = rowObject_(sh, row, H);
+        logGift_(rec, 'Thank-you email sent', emailed);
+      } catch (err) {
+        logGift_(rec, 'Thank-you email failed', String((err && err.message) || err));
+      }
     }
   }
-  return { ok: true, gift: rec };
+  return { ok: true, gift: rec, emailed: emailed };
 }
 
 /* ---------------- Decorated emails ---------------- */
@@ -853,6 +899,77 @@ function guestEmailHtml_(rec, received) {
   ]);
   const foot = rec['Message'] ? '<p style="margin:0;font-style:italic">Your message: “' + esc_(rec['Message']) + '”</p>' : '';
   return emailShell_(received ? 'Received with gratitude' : 'Chadivimpulu acknowledgement', 'Dhanyavadalu', intro, rows, foot);
+}
+
+// The thank-you receipt the guest gets after the family confirms the money arrived
+function receivedEmailHtml_(rec) {
+  const bride = rec['Side'] === 'Bride';
+  const family = bride ? 'Bandaru Family' : 'Gaddam Family';
+  const sideLine = bride ? 'Bride side · for Shalini' : 'Groom side · for Pavan Krishna';
+  const accent = bride ? '#B0305A' : '#8A6A2E';
+  const amount = inr_(rec['Amount']);
+  const serif = "Georgia,'Times New Roman',serif";
+  const sans = 'Arial,Helvetica,sans-serif';
+  const rows = detailRows_([
+    ['Name', '<b>' + esc_(rec['Name']) + '</b>'],
+    ['Amount', amount ? '<b style="font-size:17px">' + esc_(amount) + '</b>' : ''],
+    ['UTR number', rec['UTR / Txn ID'] ? '<span style="font-family:\'Courier New\',monospace;letter-spacing:1px">' + esc_(rec['UTR / Txn ID']) + '</span>' : ''],
+    ['Reference', '<span style="font-family:\'Courier New\',monospace;letter-spacing:1px;font-weight:bold">' + esc_(rec['Reference']) + '</span>'],
+    ['Blessing for', esc_(sideLine)],
+    ['Paid on', esc_(rec['Paid Marked At'])],
+    ['Received on', esc_(rec['Received At'])],
+    ['Status', '<b style="color:#1E7B45">✔ Received with thanks</b>'],
+  ]);
+  return '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F4EBD9">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4EBD9;padding:24px 10px"><tr><td align="center">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#FFFDF6;border:2px solid #C9A24A;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(59,9,21,0.18)">' +
+    // Marigold toran strip
+    '<tr><td style="height:10px;background:#E8920C;background-image:repeating-linear-gradient(90deg,#F2A516 0 14px,#E0700A 14px 28px,#3E8E41 28px 34px)"></td></tr>' +
+    // Header
+    '<tr><td style="background:#5A0E17;background-image:linear-gradient(160deg,#3B0915,#7A1424 55%,#3B0915);padding:30px 24px 26px;text-align:center">' +
+    '<div style="font:15px ' + serif + ';color:#E9C46A;letter-spacing:3px">🪔 &nbsp;శ్రీరస్తు · శుభమస్తు&nbsp; 🪔</div>' +
+    '<div style="font:italic 38px ' + serif + ';color:#FFF3C4;margin-top:12px;line-height:1.1">Dhanyavadalu</div>' +
+    '<div style="font:600 11px ' + sans + ';color:#E9C46A;letter-spacing:4px;text-transform:uppercase;margin-top:10px">Your Chadivimpulu has reached us</div>' +
+    '</td></tr>' +
+    '<tr><td style="height:4px;background:#C9A24A;background-image:linear-gradient(90deg,#8A6A2E,#F7E7B7,#C9A24A,#F7E7B7,#8A6A2E)"></td></tr>' +
+    // Greeting
+    '<tr><td style="padding:28px 28px 6px;font:16px/1.7 ' + serif + ';color:#3B0915">' +
+    '<p style="margin:0 0 12px">Dear <b>' + esc_(rec['Name']) + '</b> garu,</p>' +
+    '<p style="margin:0">With folded hands, the <b>' + family + '</b> thanks you for your loving blessings. ' +
+    'Your Chadivimpulu has been <b style="color:#1E7B45">received</b>, and it means the world to us as ' +
+    '<b>Pavan Krishna &amp; Shalini</b> begin their new life together.</p>' +
+    '</td></tr>' +
+    // Amount medallion
+    (amount
+      ? '<tr><td align="center" style="padding:18px 28px 6px">' +
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border:2px solid #C9A24A;border-radius:16px;background:#FFF4DC;background-image:linear-gradient(180deg,#FFF8E7,#FCEBC4)"><tr>' +
+        '<td style="padding:14px 34px;text-align:center">' +
+        '<div style="font:600 10px ' + sans + ';color:' + accent + ';letter-spacing:3px;text-transform:uppercase">' + esc_(sideLine) + '</div>' +
+        '<div style="font:bold 34px ' + serif + ';color:#5A0E17;margin-top:4px">' + esc_(amount) + '</div>' +
+        '<div style="font:12px ' + sans + ';color:#1E7B45;margin-top:2px">✔ Received with gratitude</div>' +
+        '</td></tr></table></td></tr>'
+      : '') +
+    // Details table
+    '<tr><td style="padding:18px 28px 8px">' +
+    '<div style="font:600 11px ' + sans + ';color:#8A6A2E;letter-spacing:3px;text-transform:uppercase;margin:0 0 8px">Gift details</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E6D3A3;border-radius:12px;overflow:hidden">' + rows + '</table></td></tr>' +
+    (rec['Message']
+      ? '<tr><td style="padding:12px 28px 4px"><div style="border-left:4px solid #C9A24A;background:#FFF8E7;padding:12px 16px;font:italic 15px/1.6 ' + serif + ';color:#5A0E17">“' + esc_(rec['Message']) + '”<div style="font:12px ' + sans + ';color:#8A6A2E;margin-top:6px;font-style:normal">Your blessing for the couple</div></div></td></tr>'
+      : '') +
+    // Blessing
+    '<tr><td style="padding:22px 28px 26px;text-align:center;font:15px/1.7 ' + serif + ';color:#5A0E17">' +
+    '<div style="font-size:20px;color:#C9A24A">❁ ❁ ❁</div>' +
+    '<p style="margin:8px 0 0;font-style:italic">May the blessings you shower upon them return to you and your family a thousandfold.</p>' +
+    '<p style="margin:14px 0 0;font:bold 17px ' + serif + ';color:#3B0915">With love and gratitude,<br/>' + family + '</p>' +
+    '</td></tr>' +
+    // Footer
+    '<tr><td style="background:#3B0915;padding:18px 24px;text-align:center">' +
+    '<div style="font:italic 17px ' + serif + ';color:#F7E7B7">Pavan Krishna &amp; Shalini</div>' +
+    '<div style="font:11px ' + sans + ';color:#C9A24A;letter-spacing:1px;margin-top:6px">Reception · 25 Feb 2027 &nbsp;|&nbsp; Muhurtham · 26 Feb 2027<br/>K.V.C Mahal, Madharapakkam</div>' +
+    '<div style="font:10px ' + sans + ';color:#9C7F5A;margin-top:10px">Keep this email as your receipt. Reference ' + esc_(rec['Reference']) + '.</div>' +
+    '</td></tr>' +
+    '<tr><td style="height:10px;background:#E8920C;background-image:repeating-linear-gradient(90deg,#F2A516 0 14px,#E0700A 14px 28px,#3E8E41 28px 34px)"></td></tr>' +
+    '</table></td></tr></table></body></html>';
 }
 
 function familyEmailHtml_(rec) {

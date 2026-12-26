@@ -420,6 +420,7 @@ export function GiftsTab({ password, onToast }) {
   const [side, setSide] = useState('all');
   const [status, setStatus] = useState('all');
   const [busyRef, setBusyRef] = useState('');
+  const [sheetUrl, setSheetUrl] = useState('');
   // Open/closed is decided once when settings load, never while typing (typing used to collapse it)
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -431,6 +432,7 @@ export function GiftsTab({ password, onToast }) {
       setCfg(c.config.giftsEnabled ? c.config : { ...c.config, giftsEnabled: 'yes' });
       setSettingsOpen((wasOpen) => wasOpen || (!c.config.groomUpiId && !c.config.brideUpiId));
       setGifts((g.gifts || []).reverse());
+      if (g.sheetUrl) setSheetUrl(g.sheetUrl);
     } catch (err) {
       onToast?.(`Could not load: ${err.message}`);
     } finally {
@@ -466,10 +468,29 @@ export function GiftsTab({ password, onToast }) {
   };
 
   const update = async (g, patch) => {
+    if (patch.status === 'Received') {
+      const ok = window.confirm(
+        `Confirm ${g.Side} side gift received?\n\n` +
+          `${g.Name} · ${g.Amount ? inr(String(g.Amount).replace(/[^\d]/g, '')) : 'amount not entered'}\n` +
+          `UTR: ${g['UTR / Txn ID'] || 'not given'} · Ref: ${g.Reference}\n\n` +
+          `Only confirm after you see this money in your bank / UPI account.` +
+          (g.Email ? `\nA thank-you email will be sent to ${g.Email}.` : '')
+      );
+      if (!ok) return;
+    }
     setBusyRef(g.Reference);
     try {
       const res = await adminUpdateGift(password, g.Reference, patch);
       setGifts((list) => list.map((x) => (x.Reference === g.Reference ? res.gift : x)));
+      if (patch.status === 'Received') {
+        onToast?.(
+          res.emailed
+            ? `Marked received · thank-you email sent to ${res.emailed}`
+            : g.Email
+              ? 'Marked received (email was already sent, or guest emails are switched off)'
+              : 'Marked received · no email given, use WhatsApp / SMS to thank'
+        );
+      }
     } catch (err) {
       onToast?.(err.message);
     } finally {
@@ -665,6 +686,11 @@ export function GiftsTab({ password, onToast }) {
             >
               <Download className="h-3 w-3" /> Excel / CSV
             </button>
+            {sheetUrl && (
+              <a href={sheetUrl} target="_blank" rel="noopener noreferrer" className={smallBtn}>
+                <Eye className="h-3 w-3" /> Open Google Sheet
+              </a>
+            )}
           </div>
           <p className="text-[9.5px] leading-relaxed text-[#EBD399]/60">
             Match each reference (e.g. PS-G-7K2Q) with the note in your UPI / bank history, then mark Received.
