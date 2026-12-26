@@ -3,6 +3,7 @@
  * Each scrolling section receives a distinct temple-inspired silhouette while
  * preserving crisp foreground contrast.
  */
+import { KolamKnot } from './SouthIndianDecor';
 
 export function GopuramCrown({ className = '' }) {
   return (
@@ -32,6 +33,9 @@ export function GopuramCrown({ className = '' }) {
 export function TemplePillarCorners() {
   return (
     <div className="pointer-events-none absolute inset-2.5 z-10" aria-hidden="true">
+      {/* Kanchipuram zari temple border running between the corner brackets */}
+      <div className="zari-strip absolute left-7 right-7 top-0" />
+      <div className="zari-strip zari-bottom absolute bottom-0 left-7 right-7" />
       {/* Top-left & Top-right traditional temple corner brackets */}
       <svg viewBox="0 0 36 36" className="absolute left-0 top-0 h-6 w-6 text-[#D4AF5A]/75">
         <path d="M2 26 V6 Q2 2 6 2 H26" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -58,17 +62,21 @@ export function TemplePillarCorners() {
 }
 
 export function LotusGarlandDivider({ className = '' }) {
+  // Muggulu (kolam) divider: rice-flour dots & sikku knot that draws itself on scroll
   return (
-    <div className={`flex items-center justify-center py-2 ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 280 28" className="h-6 w-60 text-[#D4AF5A]">
-        <line x1="8" y1="14" x2="108" y2="14" stroke="currentColor" strokeWidth="1" opacity="0.45" />
-        <line x1="172" y1="14" x2="272" y2="14" stroke="currentColor" strokeWidth="1" opacity="0.45" />
-        {/* Central Sacred Lotus Motif */}
-        <path d="M140 4 C143 10 143 16 140 20 C137 16 137 10 140 4 Z" fill="#F7E7B7" />
-        <path d="M140 20 C133 17 129 12 131 7 C135 10 138 15 140 20 Z" fill="currentColor" opacity="0.8" />
-        <path d="M140 20 C147 17 151 12 149 7 C145 10 142 15 140 20 Z" fill="currentColor" opacity="0.8" />
-        <circle cx="120" cy="14" r="2" fill="currentColor" opacity="0.7" />
-        <circle cx="160" cy="14" r="2" fill="currentColor" opacity="0.7" />
+    <div className={`flex items-center justify-center gap-2.5 py-2 ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 100 10" className="h-2.5 w-24">
+        <line x1="0" y1="5" x2="84" y2="5" stroke="#D4AF5A" strokeWidth="0.8" opacity="0.4" />
+        {[44, 58, 72, 86, 96].map((x, i) => (
+          <circle key={x} cx={x} cy="5" r={1 + i * 0.25} fill={i === 4 ? '#D61F3A' : '#FFF8E7'} opacity={0.5 + i * 0.1} />
+        ))}
+      </svg>
+      <KolamKnot className="h-10 w-10" />
+      <svg viewBox="0 0 100 10" className="h-2.5 w-24 -scale-x-100">
+        <line x1="0" y1="5" x2="84" y2="5" stroke="#D4AF5A" strokeWidth="0.8" opacity="0.4" />
+        {[44, 58, 72, 86, 96].map((x, i) => (
+          <circle key={x} cx={x} cy="5" r={1 + i * 0.25} fill={i === 4 ? '#D61F3A' : '#FFF8E7'} opacity={0.5 + i * 0.1} />
+        ))}
       </svg>
     </div>
   );

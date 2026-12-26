@@ -18,6 +18,11 @@ import { formatIST, formatTimeIST } from '../utils/dateFormat';
 import { SectionHeader } from './RoyalOrnament';
 import Tilt3DCard from './Tilt3DCard';
 import { LotusGarlandDivider, TemplePillarCorners } from './TempleFrames';
+import { KalamkariBackdrop } from './SouthIndianDecor';
+import { OptionalArt } from './CinematicScenes';
+import { PeacockCorners, burstTalambralu } from './TraditionalEffects';
+
+let talambraluPoured = false;
 
 const ICONS = {
   Sun,
@@ -38,7 +43,25 @@ export default function EventsSection({ lang, t, onTapSound }) {
   const [ritualsOpen, setRitualsOpen] = useState(false);
 
   return (
-    <section id="festivities" className="relative z-10 px-4 py-14">
+    <section id="festivities" className="relative isolate z-10 px-4 py-14">
+      <KalamkariBackdrop />
+      {/* Pellipeeta: the decorated wedding mandapam where the Muhurtham takes place */}
+      <div
+        className="relative -mx-4 -mt-14 mb-2 overflow-hidden"
+        style={{
+          WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%)',
+          maskImage: 'linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%)',
+        }}
+      >
+        <motion.div
+          initial={{ scale: 1.1 }}
+          whileInView={{ scale: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 3.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <OptionalArt src={WEDDING_CONFIG.images.generated.pellipeeta} className="block aspect-[900/1077] w-full object-cover" />
+        </motion.div>
+      </div>
       <LotusGarlandDivider className="mb-1" />
       <SectionHeader eyebrow="25 – 26 Feb 2027" title={t.fest} subtitle={t.festSub} />
 
@@ -66,12 +89,20 @@ export default function EventsSection({ lang, t, onTapSound }) {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.7, delay: idx * 0.1 }}
               style={{ perspective: '1100px' }}
+              onViewportEnter={() => {
+                // Talambralu: pearls & turmeric rice pour down as the Muhurtham card arrives
+                if (isMuhurtham && !talambraluPoured) {
+                  talambraluPoured = true;
+                  setTimeout(() => burstTalambralu(), 450);
+                }
+              }}
             >
               <Tilt3DCard
                 maxTilt={4}
                 className="relative overflow-hidden rounded-3xl border border-[#D4AF5A]/65 bg-theme-card/95 p-4 shadow-[0_26px_65px_rgba(0,0,0,0.72)] ring-1 ring-inset ring-white/10 backdrop-blur-md"
               >
                 <TemplePillarCorners />
+                <PeacockCorners className="w-[21%]" />
 
                 {/* Sculpted Hindu Temple-Arch Scenic Window */}
                 <div className="relative overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-[#D4AF5A]/75 bg-theme-deep p-1 shadow-inner">
@@ -147,6 +178,46 @@ export default function EventsSection({ lang, t, onTapSound }) {
                           );
                         })}
                       </div>
+                    </div>
+                  )}
+
+                  {isMuhurtham && (
+                    <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                      {[
+                        {
+                          src: WEDDING_CONFIG.images.generated.jeelakarraBellam,
+                          title: 'Jeelakarra-Bellam',
+                          sub: '3:00 AM · Sumuhurtham',
+                          round: true,
+                        },
+                        {
+                          src: WEDDING_CONFIG.images.generated.mangalasutram,
+                          title: 'Mangalya Dharana',
+                          sub: 'Sacred Mangalasutram',
+                        },
+                      ].map((f) => (
+                        <figure
+                          key={f.title}
+                          className="rounded-2xl border border-[#D4AF5A]/30 bg-theme-deep/80 p-2.5"
+                        >
+                          <div className="mx-auto aspect-square w-[86%]">
+                            <img
+                              src={f.src}
+                              alt={f.title}
+                              loading="lazy"
+                              className={`h-full w-full ${
+                                f.round
+                                  ? 'rounded-full object-cover shadow-[0_0_22px_rgba(255,180,80,0.3)]'
+                                  : 'object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.55)]'
+                              }`}
+                            />
+                          </div>
+                          <figcaption className="mt-2">
+                            <p className="font-serif text-[13px] font-semibold text-[#FFF3C4]">{f.title}</p>
+                            <p className="text-[9px] uppercase tracking-[0.14em] text-[#D4AF5A]">{f.sub}</p>
+                          </figcaption>
+                        </figure>
+                      ))}
                     </div>
                   )}
 

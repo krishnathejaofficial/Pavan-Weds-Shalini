@@ -13,6 +13,9 @@ import {
 import { SectionHeader } from './RoyalOrnament';
 import Tilt3DCard from './Tilt3DCard';
 import { LotusGarlandDivider, TemplePillarCorners } from './TempleFrames';
+import { KolamRangoli } from './SouthIndianDecor';
+import { OptionalArt } from './CinematicScenes';
+import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { submitRsvpToSheet, submitWishToSheet } from '../utils/sheetsBackend';
 
 const QUICK_BLESSINGS = [
@@ -127,6 +130,7 @@ export default function GuestbookRsvpSection({
 
       setRsvpDone(true);
       onSuccessSound?.();
+      window.dispatchEvent(new CustomEvent('wedding-rsvp-done'));
       onToast?.('Thank you! Your RSVP has been recorded.');
       window.dispatchEvent(
         new CustomEvent('wedding-burst', {
@@ -148,6 +152,23 @@ export default function GuestbookRsvpSection({
         title="Ashirvadam Wall & RSVP"
         subtitle="See blessings shared by family & friends — post your blessing live to the board below or confirm your RSVP"
       />
+
+      {/* Brass uruli with floating flowers & diyas, set on a kolam that draws itself */}
+      <div className="relative mx-auto -mt-2 mb-8 w-[80%] max-w-[320px]">
+        <div
+          className="pointer-events-none absolute left-1/2 top-[58%] w-[128%] -translate-x-1/2 -translate-y-1/2"
+          style={{ perspective: '500px' }}
+        >
+          <div style={{ transform: 'rotateX(62deg)' }}>
+            <KolamRangoli inView className="h-auto w-full opacity-80" />
+          </div>
+        </div>
+        <div className="pointer-events-none absolute inset-x-[8%] top-[6%] h-[45%] rounded-full bg-[radial-gradient(ellipse,rgba(255,180,80,0.32)_0%,transparent_70%)] lamp-halo" />
+        <OptionalArt
+          src={WEDDING_CONFIG.images.generated.uruli}
+          className="relative block w-full drop-shadow-[0_14px_20px_rgba(0,0,0,0.6)]"
+        />
+      </div>
 
       {/* TOP: Live Shared Ashirvadam Wall */}
       <div className="mb-5 rounded-3xl border border-[#D4AF5A]/55 bg-theme-card/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/10 backdrop-blur-md">

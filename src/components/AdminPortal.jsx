@@ -31,13 +31,22 @@ import {
   fetchAdminRsvpsFromSheet,
   verifyAdminWithSheet,
 } from '../utils/sheetsBackend';
+import {
+  clearFailedAttempts,
+  getLockoutRemainingMs,
+  matchesLocalPassword,
+  recordFailedAttempt,
+  saveLocalPassword,
+} from '../utils/adminAuth';
+import { inviteIdFor } from '../utils/inviteId';
+import { adminRegisterInvites, extrasConfigured } from '../utils/extrasBackend';
+import { BulkInvitesTab, GiftsTab, OpenedTab } from './AdminExtras';
 
 const HONORIFIC_CHIPS = ['& Family', 'Garu', 'Garu & Family', 'Uncle & Family', 'Mavaiah & Family'];
 const SIDE_OPTIONS = [
   { id: 'groom', label: 'Groom Side · Gaddam' },
   { id: 'bride', label: 'Bride Side · Bandaru' },
 ];
-const LOCAL_PWD_KEY = 'wed_admin_pwd';
 
 function buildInviteMessage(name, lang, url, customNote, side = 'both') {
   const cleanName = name.trim() || 'Dear Family';
@@ -168,6 +177,8 @@ export default function AdminPortal({
     if (guestInput.trim()) params.set('to', guestInput.trim());
     if (selectedLang) params.set('lang', selectedLang);
     params.set('side', inviteSide);
+    // Tracking ID so "Opened" can show when this family opens the invitation
+    if (guestInput.trim()) params.set('i', inviteIdFor(guestInput, inviteSide));
     const qs = params.toString();
     return qs ? `${baseUrl}?${qs}` : baseUrl;
   }, [baseUrl, guestInput, selectedLang, inviteSide]);
@@ -179,12 +190,21 @@ export default function AdminPortal({
 
   if (!open) return null;
 
-  const getLocalExpectedPwd = () => {
+  const grantAccess = (entered, msg) => {
+    clearFailedAttempts();
+    // This device belongs to the family: don't count its test opens as guest opens
     try {
-      return localStorage.getItem(LOCAL_PWD_KEY) || WEDDING_CONFIG.defaultAdminPassword;
-    } catch {
-      return WEDDING_CONFIG.defaultAdminPassword;
-    }
+      localStorage.setItem('wed_admin_device', '1');
+    } catch {}
+    setActivePassword(entered);
+    setUnlocked(true);
+    setPwdInput('');
+    onToast?.(msg);
+  };
+
+  const denyAccess = () => {
+    recordFailedAttempt();
+    onToast?.('Incorrect admin password');
   };
 
   const handleUnlock = async (e) => {
@@ -194,35 +214,32 @@ export default function AdminPortal({
       onToast?.('Enter admin password');
       return;
     }
+    const lockMs = getLockoutRemainingMs();
+    if (lockMs > 0) {
+      onToast?.(`Too many attempts. Try again in ${Math.ceil(lockMs / 1000)}s`);
+      return;
+    }
     setAuthBusy(true);
     try {
       const res = await verifyAdminWithSheet(entered);
       if (res?.ok && res.valid) {
-        setActivePassword(entered);
-        setUnlocked(true);
-        setPwdInput('');
-        onToast?.('Admin Console unlocked');
+        grantAccess(entered, 'Admin Console unlocked');
         return;
       }
       if (res?.error === 'Unknown action') {
         // Fallback when Code.gs v1 is still deployed
-        if (entered === getLocalExpectedPwd()) {
-          setActivePassword(entered);
-          setUnlocked(true);
-          setPwdInput('');
-          onToast?.('Admin Console unlocked (local mode)');
+        if (await matchesLocalPassword(entered)) {
+          grantAccess(entered, 'Admin Console unlocked (local mode)');
           return;
         }
       }
-      onToast?.('Incorrect admin password');
+      denyAccess();
     } catch {
-      if (entered === getLocalExpectedPwd()) {
-        setActivePassword(entered);
-        setUnlocked(true);
-        setPwdInput('');
-        onToast?.('Admin Console unlocked');
+      // Sheet unreachable: offline fallback (RSVP data still needs the server)
+      if (await matchesLocalPassword(entered)) {
+        grantAccess(entered, 'Admin Console unlocked (offline mode)');
       } else {
-        onToast?.('Incorrect admin password');
+        denyAccess();
       }
     } finally {
       setAuthBusy(false);
@@ -232,6 +249,11 @@ export default function AdminPortal({
   const recordRecent = () => {
     const clean = guestInput.trim();
     if (!clean) return;
+    if (extrasConfigured()) {
+      adminRegisterInvites(activePassword, [
+        { id: inviteIdFor(clean, inviteSide), name: clean, side: inviteSide, lang: selectedLang, phone: phoneInput },
+      ]).catch(() => {});
+    }
     setRecentList((prev) => {
       const next = [
         { name: clean, lang: selectedLang, side: inviteSide, url: personalUrl },
@@ -371,9 +393,7 @@ export default function AdminPortal({
         currentPassword: oldPwd,
         newPassword: newPwd.trim(),
       });
-      try {
-        localStorage.setItem(LOCAL_PWD_KEY, newPwd.trim());
-      } catch {}
+      await saveLocalPassword(newPwd.trim());
       setActivePassword(newPwd.trim());
       setOldPwd('');
       setNewPwd('');
@@ -384,9 +404,7 @@ export default function AdminPortal({
         onToast?.('Password updated locally (deploy Code.gs v2 to sync across devices)');
       }
     } catch {
-      try {
-        localStorage.setItem(LOCAL_PWD_KEY, newPwd.trim());
-      } catch {}
+      await saveLocalPassword(newPwd.trim());
       setActivePassword(newPwd.trim());
       onToast?.('Password updated locally on this device');
     } finally {
@@ -471,6 +489,9 @@ export default function AdminPortal({
             <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl border border-[#D4AF5A]/40 bg-theme-deep/90 p-1">
               {[
                 { id: 'invites', label: 'Send Invites' },
+                { id: 'bulk', label: 'Bulk Links' },
+                { id: 'opened', label: 'Opened' },
+                { id: 'gifts', label: 'Gifts' },
                 { id: 'moderation', label: `Wishes (${wishes.length})` },
                 { id: 'maintenance', label: 'Maintain' },
               ].map((item) => (
@@ -488,6 +509,14 @@ export default function AdminPortal({
                 </button>
               ))}
             </div>
+
+            {adminTab === 'bulk' && (
+              <BulkInvitesTab password={activePassword} baseUrl={baseUrl} buildMessage={buildInviteMessage} onToast={onToast} />
+            )}
+            {adminTab === 'opened' && (
+              <OpenedTab password={activePassword} baseUrl={baseUrl} buildMessage={buildInviteMessage} onToast={onToast} />
+            )}
+            {adminTab === 'gifts' && <GiftsTab password={activePassword} onToast={onToast} />}
 
             {/* TAB 1: SEND PERSONALIZED INVITES */}
             {adminTab === 'invites' && (

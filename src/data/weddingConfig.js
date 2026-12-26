@@ -16,14 +16,25 @@ export const WEDDING_CONFIG = {
   // Google Apps Script Web App endpoint (Stats, Wishes & RSVP)
   googleSheetEndpoint:
     'https://script.google.com/macros/s/AKfycbwV9MyV2iz7DVfZy98ol1hbP_bWZfsqofRO_Momr5Dg20nODRWGp6eAy3xl8IMLeUht/exec',
+  // Bulk invites, opened tracking & Chadivimpulu. backend/Code.gs serves these from the SAME
+  // script as above. Set VITE_EXTRAS_ENDPOINT only if you run them as a separate script.
+  extrasEndpoint:
+    import.meta.env.VITE_EXTRAS_ENDPOINT ||
+    'https://script.google.com/macros/s/AKfycbwV9MyV2iz7DVfZy98ol1hbP_bWZfsqofRO_Momr5Dg20nODRWGp6eAy3xl8IMLeUht/exec',
   googleSheetUrl:
     'https://docs.google.com/spreadsheets/d/1u5Lji-c4r7syRDw3qC3GBGn1QW22MWjERFDyOz12AKQ/edit?usp=sharing',
-  defaultAdminPassword: 'pavanshalini',
+  // Admin password lives in the Google Apps Script (server). The offline fallback
+  // uses only a salted hash — see src/utils/adminAuth.js. Never put a plaintext password here.
+  // Themes rotate on every visit (6 themes). Set e.g. 'pasupu' to lock one colour mood.
+  lockTheme: null,
   musicVolume: 0.55,
   song: '/assets/music/song.mp3',
+  // Optional real recording (nadaswaram / mangala vadyam / temple bell) played when the doors open.
+  // e.g. '/assets/music/mangala-vadyam.mp3' (use a recording you have the rights to)
+  openingSound: '',
   heroPhoto: '/assets/photos/p1.jpg',
   images: {
-    royalCrest: '/images/royal-crest-blue.jpg',
+    royalCrest: '/images/royal-crest.jpg',
     templeDoors: '/images/temple-golden-doors.jpg',
     tirumalaTemple: '/images/mandap-palace.jpg', // Replace with /images/tirumala-temple.jpg when generated
     stationeryBg: '/images/stationery-bg.jpg',
@@ -31,9 +42,39 @@ export const WEDDING_CONFIG = {
     socialPosterBg: '/images/social-card-royal-bg.jpg',
     mandapPalace: '/images/mandap-palace.jpg',
     receptionPalace: '/images/reception-palace.jpg',
-    sacredMandala: '/images/sacred-mandala-blue.jpg',
-    kalashBlessings: '/images/kalash-blessings-blue.jpg',
-    floralGarland: '/images/floral-garland-blue.jpg',
+    sacredMandala: '/images/sacred-mandala.jpg',
+    kalashBlessings: '/images/kalash-blessings.jpg',
+    floralGarland: '/images/real/garland-bells.webp',
+    templeShrine: '/images/temple-toran.jpg',
+    closingVelvet: '/images/closing-velvet.jpg',
+    // Realistic cut-outs (transparent WebP)
+    real: {
+      lampLit: '/images/real/lamp-lit.webp',
+      lampUnlit: '/images/real/lamp-unlit.webp',
+      roseSpray: '/images/real/rose-jasmine-spray.webp',
+    },
+    // Artwork to generate (see IMAGE_PROMPTS.md, section "Cinematic artwork A-I").
+    // Each one appears automatically as soon as the file exists; until then it is simply skipped.
+    generated: {
+      parrots: '/images/gen/parrots.webp', // A
+      thoranam: '/images/gen/mango-thoranam.webp', // B
+      lampLit: '/images/gen/lamp-lit.webp', // C (optional upgrade of the real lamp)
+      lampUnlit: '/images/gen/lamp-unlit.webp', // C
+      jasmineStrands: '/images/gen/jasmine-strands.webp', // D
+      bananaTree: '/images/gen/banana-tree.webp', // E
+      templeElephants: '/images/gen/temple-elephants.jpg', // G
+      purnaKumbham: '/images/gen/purna-kumbham.webp', // H
+      silkTexture: '/images/gen/kanchi-silk.jpg', // I
+      jeelakarraBellam: '/images/gen/jeelakarra-bellam.jpg',
+      basikalu: '/images/gen/basikalu.webp',
+      uruli: '/images/gen/uruli.webp',
+      peacockCorner: '/images/gen/peacock-corner.webp',
+      mangalasutram: '/images/gen/mangalasutram.webp',
+      pellipeeta: '/images/gen/pellipeeta.jpg',
+      templeBell: '/images/gen/temple-bell.webp',
+    },
+    // Optional: shown in a Tanjore gem frame above the Patrika once this file exists (see IMAGE_PROMPTS.md)
+    tanjoreKalyanam: '/images/tanjore-kalyanam.jpg',
     flowerSprites: [
       '/images/petals/crimson-rose.png',
       '/images/petals/blush-rose.png',

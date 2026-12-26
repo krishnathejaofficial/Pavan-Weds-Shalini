@@ -122,12 +122,22 @@ export default function ThreeLanternsCanvas() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      // Still scene (reduce motion) has no loop, so redraw after a resize
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        renderer.render(scene, camera);
+      }
     };
     window.addEventListener('resize', onResize);
 
     let rafId = 0;
     let clock = 0;
+    // Guests with "Reduce motion" enabled get a still, softly-lit scene (no loop, saves battery)
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const animate = () => {
+      if (reduceMotion) {
+        renderer.render(scene, camera);
+        return;
+      }
       rafId = requestAnimationFrame(animate);
       if (document.hidden) return;
       clock += 0.016;
