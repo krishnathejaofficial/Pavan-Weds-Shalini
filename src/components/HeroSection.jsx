@@ -6,6 +6,7 @@ import { downloadWeddingICS } from '../utils/dateFormat';
 import { SacredMandala3D, TempleToranStrip } from './HinduSymbols';
 import GoldDateScratchReveal from './GoldDateScratchReveal';
 import Tilt3DCard from './Tilt3DCard';
+import { OptionalArt } from './CinematicScenes';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -63,6 +64,18 @@ export default function HeroSection({ t, side = 'both', unveiled, onToast, onAct
     >
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-theme-outer/75 via-theme-deep/65 to-transparent" />
       <TempleToranStrip />
+      {/* Generated realistic mango-leaf thoranam & jasmine strands (appear once the art exists) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[12]">
+        <OptionalArt src={WEDDING_CONFIG.images.generated.thoranam} className="block w-full drop-shadow-[0_8px_12px_rgba(0,0,0,0.5)]" />
+      </div>
+      <OptionalArt
+        src={WEDDING_CONFIG.images.generated.jasmineStrands}
+        className="absolute -left-1 top-12 z-[11] h-[24%] w-auto max-w-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.5)]"
+      />
+      <OptionalArt
+        src={WEDDING_CONFIG.images.generated.jasmineStrands}
+        className="absolute -right-1 top-12 z-[11] h-[24%] w-auto max-w-none -scale-x-100 drop-shadow-[0_6px_10px_rgba(0,0,0,0.5)]"
+      />
 
       <div className="relative z-10 flex w-full flex-col items-center">
         {/* Sacred Ganesha Blessing Pill */}
@@ -85,11 +98,33 @@ export default function HeroSection({ t, side = 'both', unveiled, onToast, onAct
           initial={{ opacity: 0, scale: 0.93, rotateX: 8 }}
           animate={unveiled ? { opacity: 1, scale: 1, rotateX: 0 } : {}}
           transition={{ duration: 0.95, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mb-5 w-full max-w-[300px]"
+          className="relative mb-5 mt-16 w-full max-w-[300px]"
         >
           <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
             <SacredMandala3D size={340} className="opacity-45" />
           </div>
+
+          {/* Chilakalu: realistic love-parrots perched on the arch (appear once generated) */}
+          <OptionalArt
+            src={WEDDING_CONFIG.images.generated.parrots}
+            className="absolute -top-[74px] left-1/2 z-20 w-[54%] -translate-x-1/2 drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]"
+          />
+
+          {/* Real rose & jasmine sprays tucked at the base of the arch */}
+          <img
+            src={WEDDING_CONFIG.images.real.roseSpray}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute -bottom-9 -left-10 z-20 w-[46%] rotate-[-96deg] drop-shadow-[0_10px_16px_rgba(0,0,0,0.6)]"
+          />
+          <img
+            src={WEDDING_CONFIG.images.real.roseSpray}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute -bottom-9 -right-10 z-20 w-[46%] rotate-[96deg] -scale-x-100 drop-shadow-[0_10px_16px_rgba(0,0,0,0.6)]"
+          />
 
           <Tilt3DCard maxTilt={7} className="rounded-t-[165px] rounded-b-3xl">
             <div className="relative overflow-hidden rounded-t-[165px] rounded-b-3xl border-2 border-[#D4AF5A]/80 bg-theme-deep p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.72)]">
@@ -110,6 +145,11 @@ export default function HeroSection({ t, side = 'both', unveiled, onToast, onAct
 
         {/* Couple Names */}
         <motion.div {...(unveiled ? fadeUp(0.28) : {})} className="w-full">
+          {/* Basikalu: the bride's & groom's wedding forehead ornaments */}
+          <OptionalArt
+            src={WEDDING_CONFIG.images.generated.basikalu}
+            className="mx-auto mb-1 w-[118px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.55)]"
+          />
           <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#D4AF5A]">
             {t.heroEyebrow || 'Subha Vivaha Mahotsavam'}
           </p>
@@ -124,6 +164,13 @@ export default function HeroSection({ t, side = 'both', unveiled, onToast, onAct
               </>
             )}
           </h1>
+          {/* Telugu calligraphy names */}
+          <p
+            lang="te"
+            className="gold-foil font-telugu-callig mt-1 text-[clamp(1.5rem,6.4vw,1.9rem)] leading-snug"
+          >
+            {side === 'bride' ? 'శాలిని ❤ పవన్ కృష్ణ' : 'పవన్ కృష్ణ ❤ శాలిని'}
+          </p>
         </motion.div>
 
         {/* Countdown OR Wedding Day Live Mode */}

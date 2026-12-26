@@ -102,18 +102,14 @@ export function TempleToranStrip() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 overflow-hidden sm:h-32 md:h-36"
+      className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden"
     >
+      {/* Real jasmine, marigold & rose garland with brass bells (transparent cut-out) */}
       <img
         src={WEDDING_CONFIG.images.floralGarland}
         alt=""
-        style={{
-          WebkitMaskImage:
-            'linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 48%, rgba(0,0,0,0) 94%)',
-          maskImage:
-            'linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 48%, rgba(0,0,0,0) 94%)',
-        }}
-        className="h-full w-full object-cover object-top opacity-90 mix-blend-lighten"
+        draggable={false}
+        className="garland-sway block w-[112%] max-w-none -translate-x-[6%] drop-shadow-[0_10px_14px_rgba(0,0,0,0.55)]"
       />
     </div>
   );

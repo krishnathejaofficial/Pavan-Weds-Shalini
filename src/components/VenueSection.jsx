@@ -1,10 +1,20 @@
+import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Car, Compass, Copy, ExternalLink, MapPin } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { SectionHeader } from './RoyalOrnament';
 import Tilt3DCard from './Tilt3DCard';
-import InteractiveVenueMap from './InteractiveVenueMap';
 import { LotusGarlandDivider, TemplePillarCorners } from './TempleFrames';
+
+// Leaflet (~150 KB) loads on demand, only when this section is rendered
+const InteractiveVenueMap = lazy(() => import('./InteractiveVenueMap'));
+
+const MapPlaceholder = () => (
+  <div
+    aria-hidden="true"
+    className="mt-6 h-[360px] animate-pulse rounded-3xl border border-[#D4AF5A]/40 bg-theme-card/80"
+  />
+);
 
 export default function VenueSection({ t, onToast }) {
   const copyAddress = async () => {
@@ -113,7 +123,9 @@ export default function VenueSection({ t, onToast }) {
           <p className="mt-1 text-xs text-[#FBF7EE]/85">{t.travelSub}</p>
         </div>
 
-        <InteractiveVenueMap t={t} onToast={onToast} />
+        <Suspense fallback={<MapPlaceholder />}>
+          <InteractiveVenueMap t={t} onToast={onToast} />
+        </Suspense>
 
         <div className="mt-3.5 flex items-start gap-2 rounded-2xl border border-[#D4AF5A]/30 bg-theme-card/90 p-3 text-[11px] leading-relaxed text-[#EBD399]/90">
           <Car className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF5A]" />

@@ -5,6 +5,8 @@ import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { formatIST, formatTimeIST } from '../utils/dateFormat';
 import { SectionHeader } from './RoyalOrnament';
 import { GopuramCrown } from './TempleFrames';
+import { TanjoreFrame } from './SouthIndianDecor';
+import { HaldiKumkumCorners } from './TraditionalEffects';
 
 export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, onRevealSound, onTapSound }) {
   const [mode, setMode] = useState('scroll'); // 'scroll' | 'patrika'
@@ -126,6 +128,9 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
         subtitle={t.patrikaSub}
       />
 
+      {/* Tanjore-style Kalyanam painting: appears once public/images/tanjore-kalyanam.jpg exists */}
+      <TanjoreFrame src={WEDDING_CONFIG.images.tanjoreKalyanam} alt="Tanjore painting" className="mb-7" />
+
       {/* Mode Switcher: Royal Scroll (default) vs Lagna Patrika */}
       <div className="mx-auto mb-5 flex w-fit items-center gap-1 rounded-full border border-[#D4AF5A]/50 bg-theme-surface/95 p-1 shadow-lg">
         <button
@@ -181,6 +186,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
                 alt=""
                 className="pointer-events-none absolute inset-0 h-full w-full object-fill"
               />
+              <HaldiKumkumCorners inset="3.2%" />
 
               {/* Safe inner cream area (avoids top Toran, side borders, and bottom Kalash/Peacocks) */}
               <div className="relative z-10 flex h-full flex-col items-center justify-between px-10 pb-[13%] pt-[22%] text-center text-[#5A0E17]">
@@ -239,6 +245,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
                 alt=""
                 className="pointer-events-none absolute inset-0 h-full w-full object-fill"
               />
+              <HaldiKumkumCorners inset="3.2%" />
 
               <div className="relative z-10 flex h-full flex-col items-center justify-between px-9 pb-[11.5%] pt-[20.5%] text-center text-[#4E0B14]">
                 <div>
@@ -309,6 +316,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
                 alt=""
                 className="pointer-events-none absolute inset-0 h-[470px] w-full object-fill"
               />
+              <HaldiKumkumCorners inset="3%" />
 
               <div className="relative z-10 flex h-[470px] flex-col items-center justify-center px-9 pb-[10%] pt-[19%] text-center text-[#5A0E17]">
                 <div className="mb-1 h-11 w-11 overflow-hidden rounded-full border-2 border-[#B3162F] bg-[#3B0915] p-0.5 shadow-md ring-1 ring-[#D4AF5A]">

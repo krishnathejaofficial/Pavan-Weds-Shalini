@@ -1,0 +1,73 @@
+// Saptapadi: the seven steps taken together, with the meaning of each vow.
+export const SAPTAPADI = {
+  en: {
+    eyebrow: 'Saptapadi',
+    title: 'Seven Sacred Steps',
+    step: (n) => `Step ${n}`,
+    vows: [
+      'Together we will nourish and care for each other.',
+      'Together we will grow strong in body, mind and spirit.',
+      'Together we will earn honestly and share our prosperity.',
+      'Together we will honour both our families and find joy.',
+      'Together we will build a home filled with love.',
+      'Together we will walk through every season of life.',
+      'We will remain lifelong friends and companions.',
+    ],
+  },
+  tg: {
+    eyebrow: 'Saptapadi',
+    title: 'Edu Pavitra Adugulu',
+    step: (n) => `${n}va Adugu`,
+    vows: [
+      'Okarikokaru annapaanaalatho poshinchukuntaam.',
+      'Shareeraka, maanasika balamtho kalisi edugutaam.',
+      'Dharmabaddhamgaa sampaadinchi, sampadanu panchukuntaam.',
+      'Iru kutumbaalanu gauravistu aanandamgaa jeevistaam.',
+      'Prematho nindina intini nirminchukuntaam.',
+      'Jeevitamloni prati rutuvulo kalisi nadustaam.',
+      'Jeevitaantam snehitulugaa, thodu-needagaa untaam.',
+    ],
+  },
+  te: {
+    eyebrow: 'సప్తపది',
+    title: 'ఏడు పవిత్ర అడుగులు',
+    step: (n) => `${n}వ అడుగు`,
+    vows: [
+      'ఒకరికొకరు అన్నపానాలతో పోషించుకుంటాం.',
+      'శారీరక, మానసిక బలంతో కలిసి ఎదుగుతాం.',
+      'ధర్మబద్ధంగా సంపాదించి, సంపదను పంచుకుంటాం.',
+      'ఇరు కుటుంబాలను గౌరవిస్తూ ఆనందంగా జీవిస్తాం.',
+      'ప్రేమతో నిండిన ఇంటిని నిర్మించుకుంటాం.',
+      'జీవితంలోని ప్రతి ఋతువులో కలిసి నడుస్తాం.',
+      'జీవితాంతం స్నేహితులుగా, తోడునీడగా ఉంటాం.',
+    ],
+  },
+  ta: {
+    eyebrow: 'சப்தபதி',
+    title: 'ஏழு புனித அடிகள்',
+    step: (n) => `அடி ${n}`,
+    vows: [
+      'ஒருவருக்கொருவர் உணவளித்து அன்புடன் பேணுவோம்.',
+      'உடல், மனம், ஆன்மாவில் இணைந்து வலிமை பெறுவோம்.',
+      'நேர்மையாக ஈட்டி, செல்வத்தைப் பகிர்ந்து கொள்வோம்.',
+      'இரு குடும்பங்களையும் மதித்து மகிழ்ந்து வாழ்வோம்.',
+      'அன்பு நிறைந்த இல்லத்தை உருவாக்குவோம்.',
+      'வாழ்வின் ஒவ்வொரு பருவத்திலும் சேர்ந்து நடப்போம்.',
+      'வாழ்நாள் முழுவதும் நண்பர்களாக, துணையாக இருப்போம்.',
+    ],
+  },
+  hi: {
+    eyebrow: 'सप्तपदी',
+    title: 'सात पवित्र कदम',
+    step: (n) => `कदम ${n}`,
+    vows: [
+      'हम एक-दूसरे का पोषण और ध्यान रखेंगे।',
+      'हम तन, मन और आत्मा से साथ-साथ सशक्त होंगे।',
+      'हम ईमानदारी से कमाएँगे और समृद्धि बाँटेंगे।',
+      'हम दोनों परिवारों का सम्मान कर सुखी रहेंगे।',
+      'हम प्रेम से भरा घर बसाएँगे।',
+      'हम जीवन की हर ऋतु में साथ चलेंगे।',
+      'हम जीवन भर मित्र और साथी बने रहेंगे।',
+    ],
+  },
+};

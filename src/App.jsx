@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WEDDING_CONFIG } from './data/weddingConfig';
 import { I18N, LANGS } from './data/translations';
-import { applyThemeToDocument, pickNextWeddingTheme } from './data/themes';
+import { applyThemeArtwork, applyThemeToDocument, pickNextWeddingTheme } from './data/themes';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import { useSoundEffects } from './hooks/useSoundEffects';
-import ThreeLanternsCanvas from './components/ThreeLanternsCanvas';
 import ParticleCanvas from './components/ParticleCanvas';
 import FloatingControls from './components/FloatingControls';
 import IntroGate from './components/IntroGate';
@@ -21,12 +20,24 @@ import VenueSection from './components/VenueSection';
 import GuestbookRsvpSection from './components/GuestbookRsvpSection';
 import InviteCardGenerator from './components/InviteCardGenerator';
 import ClosingSection from './components/ClosingSection';
-import AdminPortal from './components/AdminPortal';
 import { CinemaBackdrop, Cinematic3DFrame } from './components/Cinematic3DFrame';
+import { ArundhatiSky } from './components/SouthIndianDecor';
+import { FilmLook, RsvpBlessingScene } from './components/CinematicScenes';
+import { DiyaScrollRail, SumuhurthamMoment } from './components/TraditionalEffects';
 import { fetchSheetState, sendBlessingToSheet } from './utils/sheetsBackend';
+import { extrasConfigured, logInviteOpen } from './utils/extrasBackend';
+import { inviteIdFor } from './utils/inviteId';
+
+// Heavy, non-critical pieces are split into their own chunks:
+// - Three.js lanterns (~500 KB) load right after the first paint
+// - Admin Portal loads only when a family admin opens it
+const ThreeLanternsCanvas = lazy(() => import('./components/ThreeLanternsCanvas'));
+const AdminPortal = lazy(() => import('./components/AdminPortal'));
+const GiftSection = lazy(() => import('./components/GiftSection'));
 
 const INITIAL_THEME = pickNextWeddingTheme();
 applyThemeToDocument(INITIAL_THEME);
+applyThemeArtwork(INITIAL_THEME);
 
 export default function App() {
   const [theme] = useState(INITIAL_THEME);
@@ -34,6 +45,12 @@ export default function App() {
     const p = new URLSearchParams(window.location.search).get('admin');
     return p === '1' || p === 'true';
   });
+
+  // Once opened, keep the Admin Portal mounted so its unlocked state survives close/reopen
+  const [adminLoaded, setAdminLoaded] = useState(adminOpen);
+  useEffect(() => {
+    if (adminOpen) setAdminLoaded(true);
+  }, [adminOpen]);
 
   const [lang, setLang] = useState(() => {
     const urlLang = new URLSearchParams(window.location.search).get('lang');
@@ -71,7 +88,8 @@ export default function App() {
     WEDDING_CONFIG.song,
     WEDDING_CONFIG.musicVolume
   );
-  const { playTempleBell, playSparkleChime, playPageFlip, playSoftTap } = useSoundEffects(
+  const { playTempleBell, playSparkleChime, playPageFlip, playSoftTap } =
+    useSoundEffects(
     isPlaying || showIntro
   );
 
@@ -86,6 +104,33 @@ export default function App() {
   }, []);
 
   const t = I18N[lang] || I18N.en;
+
+  // Opened-invitation tracking: one "open" per invite per device per day (Family Admin devices are skipped)
+  const inviteId = useMemo(() => {
+    if (!guestName) return '';
+    const fromLink = new URLSearchParams(window.location.search).get('i');
+    return (fromLink && /^[a-z0-9]{4,12}$/i.test(fromLink) ? fromLink : inviteIdFor(guestName, inviteSide)).toLowerCase();
+  }, [guestName, inviteSide]);
+
+  const trackInvite = useCallback(
+    (stage) => {
+      if (!inviteId || !extrasConfigured()) return;
+      if (new URLSearchParams(window.location.search).get('admin')) return;
+      const day = new Date().toISOString().slice(0, 10);
+      const key = stage === 'unveil' ? `wed_unveil_${inviteId}` : `wed_open_${inviteId}_${day}`;
+      try {
+        if (localStorage.getItem('wed_admin_device') === '1' || localStorage.getItem(key)) return;
+        localStorage.setItem(key, '1');
+      } catch {}
+      logInviteOpen({ id: inviteId, name: guestName, side: inviteSide, lang, stage }).catch(() => {});
+    },
+    [inviteId, guestName, inviteSide, lang]
+  );
+
+  useEffect(() => {
+    trackInvite('open');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -140,13 +185,30 @@ export default function App() {
   }, []);
 
   const handleUnveil = useCallback(() => {
+    trackInvite('unveil');
     playTempleBell();
+    // Optional real nadaswaram / mangala vadyam recording (set openingSound in weddingConfig)
+    if (WEDDING_CONFIG.openingSound) {
+      try {
+        const a = new Audio(WEDDING_CONFIG.openingSound);
+        a.volume = 0.85;
+        a.play().catch(() => {});
+      } catch {}
+    }
     startMusic();
     setUnveiled(true);
+    // Lamp lighting (0.7s) + door swing + gate fade
     setTimeout(() => {
       setShowIntro(false);
-    }, 1850);
-  }, [playTempleBell, startMusic]);
+    }, 2650);
+  }, [playTempleBell, startMusic, trackInvite]);
+
+  // Tapping a section heading rings the temple bell
+  useEffect(() => {
+    const ring = () => playTempleBell();
+    window.addEventListener('wedding-bell', ring);
+    return () => window.removeEventListener('wedding-bell', ring);
+  }, [playTempleBell]);
 
   const handleReplayIntro = useCallback(() => {
     playSoftTap();
@@ -170,7 +232,9 @@ export default function App() {
         new CustomEvent('wedding-burst', {
           detail: {
             shower: true,
-            count: 68,
+            count: 30,
+            grains: 'akshintalu',
+            grainCount: 160,
             x: coords.x,
             y: coords.y,
           },
@@ -200,7 +264,11 @@ export default function App() {
       {/* Dedicated Mobile-Phone-Screen Stage */}
       <div className="royal-surface relative mx-auto min-h-[100dvh] w-full max-w-[440px] overflow-x-clip shadow-[0_0_95px_rgba(0,0,0,0.85)] md:border-x md:border-[#D4AF5A]/25">
         <CinemaBackdrop />
-        <ThreeLanternsCanvas />
+        {/* Night sky of the 3 AM Muhurtham with Saptarishi & Vasishta–Arundhati */}
+        <ArundhatiSky />
+        <Suspense fallback={null}>
+          <ThreeLanternsCanvas />
+        </Suspense>
         <ParticleCanvas />
 
         {showIntro && (
@@ -266,7 +334,7 @@ export default function App() {
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
-            <StorySection t={t} />
+            <StorySection t={t} lang={lang} />
           </Cinematic3DFrame>
 
           <Cinematic3DFrame>
@@ -288,6 +356,11 @@ export default function App() {
               onTapSound={playSoftTap}
             />
           </Cinematic3DFrame>
+
+          {/* Chadivimpulu: Groom-side & Bride-side UPI gifts (shown once enabled in Family Admin) */}
+          <Suspense fallback={null}>
+            <GiftSection guestName={guestName} side={inviteSide} inviteId={inviteId} t={t} />
+          </Suspense>
 
           <Cinematic3DFrame>
             <InviteCardGenerator
@@ -312,7 +385,9 @@ export default function App() {
           />
         </main>
 
-        <AdminPortal
+        {adminLoaded && (
+          <Suspense fallback={null}>
+            <AdminPortal
           open={adminOpen}
           wishes={wishes}
           onDeleteWishLocal={(idx) =>
@@ -324,7 +399,21 @@ export default function App() {
           }}
           onToast={showToast}
           onClose={() => setAdminOpen(false)}
-        />
+            />
+          </Suspense>
+        )}
+
+        {/* Diyas down the edge light up one by one as the guest scrolls */}
+        <DiyaScrollRail visible={!showIntro} />
+
+        {/* At the exact Muhurtham (26 Feb 2027, 3 AM IST): Jeelakarra-Bellam screen + Talambralu */}
+        <SumuhurthamMoment enabled={!showIntro} onBell={playTempleBell} />
+
+        {/* Cinematic RSVP thank-you with temple elephants (once that artwork exists) */}
+        <RsvpBlessingScene />
+
+        {/* Film look: soft vignette + fine grain over every scene */}
+        <FilmLook />
 
         <PushpanjaliOverlay
           open={pushpanjaliOpen}

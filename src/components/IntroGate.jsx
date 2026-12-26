@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Flame } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { SacredMandala3D, TempleToranStrip } from './HinduSymbols';
+import { KolamRangoli } from './SouthIndianDecor';
+import { OptionalArt, RealLamp } from './CinematicScenes';
 
 function GoldenDoorCarving({ side }) {
   const isLeft = side === 'left';
@@ -32,6 +34,7 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [opening, setOpening] = useState(false);
+  const [lit, setLit] = useState(false);
 
   const sideTitleTe =
     side === 'bride'
@@ -50,10 +53,11 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
   useEffect(() => {
     let mounted = true;
     const assetUrls = [
+      WEDDING_CONFIG.images.real.lampLit,
+      WEDDING_CONFIG.images.real.lampUnlit,
       WEDDING_CONFIG.images.royalCrest,
       WEDDING_CONFIG.images.templeDoors,
       WEDDING_CONFIG.images.sacredMandala,
-      WEDDING_CONFIG.images.kalashBlessings,
       WEDDING_CONFIG.images.floralGarland,
       WEDDING_CONFIG.images.stationeryBg,
       WEDDING_CONFIG.images.mandapPalace,
@@ -104,18 +108,23 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
   }, []);
 
   const handleOpen = () => {
-    if (!ready || opening) return;
-    setOpening(true);
-    window.dispatchEvent(
-      new CustomEvent('wedding-burst', {
-        detail: {
-          x: Math.min(window.innerWidth, 440) * 0.5,
-          y: window.innerHeight * 0.5,
-          count: 85,
-        },
-      })
-    );
+    if (!ready || opening || lit) return;
+    // 1) Light the kuthuvilakku lamps  2) bell (+ optional real recording) + music start in this tap
+    // 3) the temple doors swing open a moment later (App waits for the full sequence)
+    setLit(true);
     onUnveil();
+    setTimeout(() => {
+      setOpening(true);
+      window.dispatchEvent(
+        new CustomEvent('wedding-burst', {
+          detail: {
+            x: Math.min(window.innerWidth, 440) * 0.5,
+            y: window.innerHeight * 0.5,
+            count: 85,
+          },
+        })
+      );
+    }, 700);
   };
 
   return (
@@ -130,7 +139,15 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
         }`}
         style={{ perspective: '1400px' }}
       >
-        {/* Twin 3D Carved Royal Blue & Gold Palace Doors */}
+        {/* Slow camera push-in towards the carved temple doors */}
+        <motion.div
+          initial={{ scale: 1 }}
+          animate={{ scale: 1.07 }}
+          transition={{ duration: 18, ease: 'linear' }}
+          className="absolute inset-0"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+        {/* Twin 3D Carved Temple Doors */}
         <motion.div
           animate={opening ? { rotateY: -112, opacity: 0.2 } : { rotateY: 0, opacity: 1 }}
           transition={{ duration: 1.35, ease: [0.65, 0, 0.25, 1] }}
@@ -148,9 +165,62 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
         >
           <GoldenDoorCarving side="right" />
         </motion.div>
+        </motion.div>
 
-        {/* Top Real Jasmine, Marigold & Rose Garland */}
+        {/* Lamp-light leaking through the seam between the doors */}
+        <motion.div
+          aria-hidden="true"
+          animate={opening ? { opacity: 0, scaleX: 8 } : { opacity: [0.55, 0.85, 0.6] }}
+          transition={opening ? { duration: 0.9 } : { duration: 3.2, repeat: Infinity, repeatType: 'mirror' }}
+          className="pointer-events-none absolute inset-y-0 left-1/2 z-[4] w-[3px] -translate-x-1/2"
+          style={{
+            background:
+              'linear-gradient(180deg, transparent 4%, rgba(255,196,110,0.9) 30%, rgba(255,226,160,1) 52%, rgba(255,190,100,0.85) 75%, transparent 97%)',
+            boxShadow: '0 0 18px 6px rgba(255,170,70,0.35), 0 0 60px 18px rgba(255,150,50,0.18)',
+          }}
+        />
+
+        {/* Real jasmine-marigold garland with brass bells (+ mango-leaf thoranam once generated) */}
         <TempleToranStrip />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[12]">
+          <OptionalArt src={WEDDING_CONFIG.images.generated.thoranam} className="block w-full drop-shadow-[0_8px_12px_rgba(0,0,0,0.5)]" />
+        </div>
+
+        {/* Muggulu (kolam) drawn on the threshold in front of the doors */}
+        <motion.div
+          animate={opening ? { opacity: 0 } : { opacity: 0.9 }}
+          transition={{ duration: 0.8 }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[24%] items-end justify-center overflow-hidden"
+          style={{ perspective: '520px' }}
+        >
+          <div className="w-[96%] shrink-0" style={{ transform: 'rotateX(60deg) translateY(34%)', transformOrigin: '50% 100%' }}>
+            <KolamRangoli className="h-auto w-full" />
+          </div>
+        </motion.div>
+
+        {/* Plantain trees at the mandapam entrance (appear once banana-tree art is generated) */}
+        {['left', 'right'].map((pos) => (
+          <motion.div
+            key={pos}
+            animate={opening ? { x: pos === 'left' ? -90 : 90, opacity: 0 } : { x: 0, opacity: 1 }}
+            transition={{ duration: 1.1, ease: [0.65, 0, 0.25, 1] }}
+            className={`pointer-events-none absolute bottom-[1%] z-[6] h-[44%] ${pos === 'left' ? '-left-[17%]' : '-right-[17%] -scale-x-100'}`}
+          >
+            <OptionalArt src={WEDDING_CONFIG.images.generated.bananaTree} className="h-full w-auto max-w-none" />
+          </motion.div>
+        ))}
+
+        {/* Twin real brass Kuthuvilakku lamps: dim in the dark temple, lit by the guest's tap */}
+        {['left', 'right'].map((pos) => (
+          <motion.div
+            key={`lamp-${pos}`}
+            animate={opening ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: opening ? 0.55 : 0 }}
+            className={`pointer-events-none absolute bottom-[2.5%] z-[8] h-[clamp(108px,17dvh,168px)] ${pos === 'left' ? 'left-[10%]' : 'right-[10%]'}`}
+          >
+            <RealLamp lit={lit} smoke mirror={pos === 'right'} className="h-full" />
+          </motion.div>
+        ))}
 
         {/* Warm golden light beam bursting between doors as they part */}
         <motion.div
@@ -307,8 +377,8 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
                 whileTap={{ scale: 0.96 }}
                 className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#D4AF5A] bg-gradient-to-r from-theme-elevated via-theme-accent to-theme-elevated px-6 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F7E7B7] shadow-[0_8px_28px_rgba(0,0,0,0.6)]"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#F7E7B7]" />
-                <span>{t.tap}</span>
+                <Flame className="h-3.5 w-3.5 text-[#FFCB57]" />
+                <span>{t.lightDeepam || t.tap}</span>
               </motion.button>
             )}
           </div>

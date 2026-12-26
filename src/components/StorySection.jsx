@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, Expand, Shuffle, X } from 'lucide-react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { SectionHeader } from './RoyalOrnament';
 import { LotusGarlandDivider, TemplePillarCorners } from './TempleFrames';
+import { KalamkariBackdrop } from './SouthIndianDecor';
+import { Saptapadi } from './TraditionalEffects';
 
 function shuffleArray(items) {
   const arr = [...items];
@@ -14,7 +16,7 @@ function shuffleArray(items) {
   return arr;
 }
 
-export default function StorySection({ t }) {
+export default function StorySection({ t, lang }) {
   const [photos, setPhotos] = useState(() => shuffleArray(WEDDING_CONFIG.photos));
   const scrollRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -58,7 +60,8 @@ export default function StorySection({ t }) {
   };
 
   return (
-    <section id="story" className="relative z-10 py-14">
+    <section id="story" className="relative isolate z-10 py-14">
+      <KalamkariBackdrop />
       <div className="px-4">
         <LotusGarlandDivider className="mb-1" />
         <SectionHeader
@@ -140,6 +143,9 @@ export default function StorySection({ t }) {
 
         <p className="mt-2 text-center text-[11px] tracking-wide text-[#EBD399]/65">{t.tapZoom}</p>
       </div>
+
+      {/* Saptapadi: seven kumkum footprints with the seven vows */}
+      <Saptapadi lang={lang} />
 
       {/* Fullscreen Lightbox */}
       <AnimatePresence>

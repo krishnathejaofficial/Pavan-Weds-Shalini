@@ -1,9 +1,28 @@
+import { WEDDING_CONFIG } from './weddingConfig';
+
 /**
- * 5 Luxury Royal Hindu Wedding Color Themes.
+ * 6 Luxury Royal Hindu Wedding Color Themes.
  * Each theme pairs a deep regal background palette with 24k Champagne Gold & Pearl Ivory,
  * and rotates automatically every time the website is opened.
  */
 export const WEDDING_THEMES = [
+  {
+    // Traditional Telugu wedding palette: kumkum red, turmeric gold & temple maroon.
+    // Listed first so every guest's first visit opens in it.
+    id: 'pasupu',
+    name: 'Pasupu Kumkuma',
+    hexTheme: '#1F0405',
+    vars: {
+      '--t-outer': '31 4 5',
+      '--t-deep': '44 6 7',
+      '--t-surface': '62 9 9',
+      '--t-card': '72 11 10',
+      '--t-elevated': '122 22 14',
+      '--t-accent': '158 72 10',
+      '--t-glow': '196 112 18',
+    },
+    assets: 'maroon',
+  },
   {
     id: 'sapphire',
     name: 'Royal Midnight Sapphire',
@@ -82,15 +101,42 @@ export const WEDDING_THEMES = [
 ];
 
 export function pickNextWeddingTheme() {
+  const locked = WEDDING_CONFIG.lockTheme && WEDDING_THEMES.find((th) => th.id === WEDDING_CONFIG.lockTheme);
+  if (locked) return locked;
   let nextIdx = 0;
   try {
-    const prev = Number(localStorage.getItem('wed_theme_idx'));
+    const stored = localStorage.getItem('wed_theme_idx');
+    const prev = stored === null ? NaN : Number(stored);
+    // First visit (nothing stored) opens in theme 0; later visits rotate
     if (Number.isInteger(prev) && prev >= 0 && prev < WEDDING_THEMES.length) {
       nextIdx = (prev + 1) % WEDDING_THEMES.length;
     }
     localStorage.setItem('wed_theme_idx', String(nextIdx));
   } catch {}
   return WEDDING_THEMES[nextIdx];
+}
+
+const ART_VARIANTS = {
+  blue: {
+    royalCrest: '/images/royal-crest-blue.jpg',
+    sacredMandala: '/images/sacred-mandala-blue.jpg',
+    kalashBlessings: '/images/kalash-blessings-blue.jpg',
+    closingVelvet: '/images/closing-velvet-blue.jpg',
+    templeShrine: '/images/temple-toran-blue.jpg',
+  },
+  maroon: {
+    royalCrest: '/images/royal-crest.jpg',
+    sacredMandala: '/images/sacred-mandala.jpg',
+    kalashBlessings: '/images/kalash-blessings.jpg',
+    closingVelvet: '/images/closing-velvet.jpg',
+    templeShrine: '/images/temple-toran.jpg',
+  },
+};
+
+/** Swap velvet-backed artwork to the variant that matches the theme's colour. Call before first render. */
+export function applyThemeArtwork(theme) {
+  const v = ART_VARIANTS[theme?.assets];
+  if (v) Object.assign(WEDDING_CONFIG.images, v);
 }
 
 export function applyThemeToDocument(theme) {

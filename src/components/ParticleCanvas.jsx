@@ -47,7 +47,60 @@ export default function ParticleCanvas() {
     let bursts = [];
     const goldColors = ['#F7E7B7', '#D4AF5A', '#FFE499', '#FFF6DC'];
 
+    // Akshintalu (turmeric rice + kumkum) and Talambralu (pearls + rice) grains
+    const AKSHINTALU = ['#F2C230', '#E8B21C', '#F6D04D', '#D99A0E'];
+    const spawnGrains = (detail) => {
+      const kind = detail.grains;
+      const n = detail.grainCount ?? detail.count ?? 150;
+      for (let i = 0; i < n; i++) {
+        const base = {
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          tilt: Math.random() * Math.PI * 2,
+          vTilt: 0.08 + Math.random() * 0.1,
+          life: 1,
+          sway: Math.random() * Math.PI * 2,
+          swayAmp: 0.3,
+          vmax: 3.6 + Math.random() * 1.6,
+        };
+        if (kind === 'talambralu') {
+          // Poured from two cupped hands near the top, arcing towards each other
+          const fromLeft = i % 2 === 0;
+          const pearl = i % 3 === 0;
+          bursts.push({
+            ...base,
+            grain: pearl ? 'pearl' : 'rice',
+            x: width * (fromLeft ? 0.3 : 0.7) + (Math.random() - 0.5) * 26,
+            y: -8 - Math.random() * 30 - (i / n) * 320,
+            vx: (fromLeft ? 1 : -1) * (0.35 + Math.random() * 1.3),
+            vy: 1 + Math.random() * 1.4,
+            g: 0.05,
+            size: pearl ? 2.3 + Math.random() * 1.3 : 3 + Math.random() * 1.3,
+            color: pearl ? '#FFF8EC' : Math.random() < 0.55 ? '#F3D46B' : '#FFF1CF',
+            decay: 0.003,
+          });
+        } else {
+          bursts.push({
+            ...base,
+            grain: 'rice',
+            x: Math.random() * width,
+            y: -8 - Math.random() * 280,
+            vx: (Math.random() - 0.5) * 1.2,
+            vy: 1.3 + Math.random() * 2,
+            g: 0.045,
+            size: 3 + Math.random() * 1.5,
+            color: Math.random() < 0.18 ? '#B3122A' : AKSHINTALU[i % AKSHINTALU.length],
+            decay: 0.0032,
+          });
+        }
+      }
+    };
+
     const spawnBurst = (detail = {}) => {
+      if (detail.grains) {
+        spawnGrains(detail);
+        if (!detail.shower) return;
+      }
       const count = detail.count ?? 60;
       const isShower = Boolean(detail.shower);
       const originX = detail.x ?? width * 0.5;
@@ -102,6 +155,9 @@ export default function ParticleCanvas() {
     const onBurst = (e) => spawnBurst(e.detail || {});
     window.addEventListener('wedding-burst', onBurst);
 
+    // "Reduce motion": gold dust stays still; guest-triggered flower showers still play
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     let rafId = 0;
     const render = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -109,8 +165,10 @@ export default function ParticleCanvas() {
 
       if (!document.hidden) {
         for (const p of dust) {
-          p.x += p.vx + Math.sin((p.phase += 0.015)) * 0.12;
-          p.y += p.vy;
+          if (!reduceMotion) {
+            p.x += p.vx + Math.sin((p.phase += 0.015)) * 0.12;
+            p.y += p.vy;
+          }
           if (p.y < -10) {
             p.y = height + 10;
             p.x = Math.random() * width;
@@ -128,8 +186,9 @@ export default function ParticleCanvas() {
         bursts = bursts.filter((b) => b.life > 0.02 && b.y < height + 50);
         for (const b of bursts) {
           b.vy += b.g;
+          if (b.vmax) b.vy = Math.min(b.vy, b.vmax);
           b.vx *= 0.988;
-          b.x += b.vx + Math.sin((b.sway += 0.06)) * 0.7;
+          b.x += b.vx + Math.sin((b.sway += 0.06)) * (b.swayAmp ?? 0.7);
           b.y += b.vy;
           b.rot += b.vRot;
           b.tilt += b.vTilt;
@@ -139,7 +198,26 @@ export default function ParticleCanvas() {
           ctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.15));
           ctx.translate(b.x, b.y);
           ctx.rotate(b.rot);
-          if (b.sprite) {
+          if (b.grain === 'rice') {
+            const turn = 0.45 + 0.55 * Math.abs(Math.cos(b.tilt));
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, b.size, b.size * 0.42 * turn + 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.32)';
+            ctx.beginPath();
+            ctx.ellipse(-b.size * 0.25, -b.size * 0.08, b.size * 0.42, b.size * 0.1, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (b.grain === 'pearl') {
+            const gr = ctx.createRadialGradient(-b.size * 0.35, -b.size * 0.35, 0.2, 0, 0, b.size);
+            gr.addColorStop(0, '#FFFFFF');
+            gr.addColorStop(0.6, '#F4ECDD');
+            gr.addColorStop(1, '#C9BCA4');
+            ctx.fillStyle = gr;
+            ctx.beginPath();
+            ctx.arc(0, 0, b.size, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (b.sprite) {
             // 3D tumble effect while falling
             const tumble = 0.55 + 0.45 * Math.abs(Math.cos(b.tilt));
             ctx.scale(1, tumble);
