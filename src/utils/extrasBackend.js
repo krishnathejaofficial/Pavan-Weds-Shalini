@@ -33,6 +33,7 @@ export const fetchGiftConfig = () => get('giftConfig');
 export const logInviteOpen = (d) => post({ action: 'open', ...d });
 export const createGiftIntent = (d) => post({ action: 'giftIntent', ...d });
 export const markGiftPaid = (d) => post({ action: 'giftPaid', ...d });
+export const cancelGift = (ref) => post({ action: 'giftCancel', ref });
 
 // Family Admin
 export const adminRegisterInvites = (password, invites) => post({ action: 'adminRegisterInvites', password, invites });
@@ -40,4 +41,5 @@ export const adminGetInvites = (password) => post({ action: 'adminGetInvites', p
 export const adminGetGifts = (password) => post({ action: 'adminGetGifts', password });
 export const adminGetGiftConfig = (password) => post({ action: 'adminGetGiftConfig', password });
 export const adminSaveGiftConfig = (password, config) => post({ action: 'adminSaveGiftConfig', password, config });
+export const adminDeleteGifts = (password, refs, reason) => post({ action: 'adminDeleteGifts', password, refs, reason });
 export const adminUpdateGift = (password, ref, patch) => post({ action: 'adminUpdateGift', password, ref, ...patch });

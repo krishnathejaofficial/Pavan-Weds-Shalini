@@ -12,12 +12,16 @@ import {
   RefreshCw,
   Save,
   Send,
+  FileSpreadsheet,
+  FileText,
+  Trash2,
   TriangleAlert,
   XCircle,
 } from 'lucide-react';
 import { LANGS } from '../data/translations';
 import { buildInviteUrl, downloadCsv, inviteIdFor } from '../utils/inviteId';
 import {
+  adminDeleteGifts,
   adminGetGiftConfig,
   adminGetGifts,
   adminGetInvites,
@@ -373,6 +377,7 @@ const STATUS_STYLE = {
   Received: 'text-emerald-400',
   'Not received': 'text-rose-300',
   Duplicate: 'text-rose-400',
+  Cancelled: 'text-[#EBD399]/45',
 };
 
 /** Finds repeated gifts: same side + same mobile/email + same amount, or the same UTR used twice. */
@@ -421,6 +426,9 @@ export function GiftsTab({ password, onToast }) {
   const [status, setStatus] = useState('all');
   const [busyRef, setBusyRef] = useState('');
   const [sheetUrl, setSheetUrl] = useState('');
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState(() => new Set());
+  const [exporting, setExporting] = useState('');
   // Open/closed is decided once when settings load, never while typing (typing used to collapse it)
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -513,6 +521,69 @@ export function GiftsTab({ password, onToast }) {
   };
 
   const dupes = useMemo(() => findDuplicates(gifts), [gifts]);
+
+  const toggleSelect = (ref) =>
+    setSelected((cur) => {
+      const next = new Set(cur);
+      if (next.has(ref)) next.delete(ref);
+      else next.add(ref);
+      return next;
+    });
+
+  // Delete fake / test / duplicate entries. The server moves them to the "Deleted_Gifts" tab (not lost).
+  const removeGifts = async (refs) => {
+    if (!refs.length) return;
+    const items = gifts.filter((g) => refs.includes(g.Reference));
+    if (items.some((g) => g.Status === 'Received')) {
+      if (!window.confirm('Some selected gifts are marked RECEIVED (real money). Delete them anyway?')) return;
+    }
+    const preview = items
+      .slice(0, 6)
+      .map((g) => `• ${g.Reference} · ${g.Name} · ${g.Amount ? inr(String(g.Amount).replace(/[^\d]/g, '')) : '-'} · ${g.Status}`)
+      .join('\n');
+    const ok = window.confirm(
+      `Delete ${refs.length} ${refs.length === 1 ? 'entry' : 'entries'} from the Gifts list?\n\n${preview}${
+        items.length > 6 ? `\n…and ${items.length - 6} more` : ''
+      }\n\nThey are moved to the "Deleted_Gifts" tab of the Google Sheet, so nothing is lost.`
+    );
+    if (!ok) return;
+    setBusyRef(refs.length === 1 ? refs[0] : '__bulk__');
+    try {
+      const res = await adminDeleteGifts(password, refs, 'Removed from Family Admin');
+      setGifts((list) => list.filter((g) => !refs.includes(g.Reference)));
+      setSelected(new Set());
+      setSelecting(false);
+      onToast?.(`${res.deleted} ${res.deleted === 1 ? 'entry' : 'entries'} deleted (kept in Deleted_Gifts tab)`);
+    } catch (err) {
+      onToast?.(err.message);
+    } finally {
+      setBusyRef('');
+    }
+  };
+
+  const exportTitle = () =>
+    [
+      side === 'all' ? 'Both sides' : side === 'groom' ? 'Groom side' : 'Bride side',
+      status === 'all'
+        ? 'all statuses'
+        : status === 'dupes'
+          ? 'duplicates'
+          : { 'Paid (guest confirmed)': 'to verify', Initiated: 'started' }[status] || status.toLowerCase(),
+    ].join(' · ');
+
+  const runExport = async (kind) => {
+    setExporting(kind);
+    try {
+      const mod = await import('../utils/giftExport');
+      const fn = kind === 'pdf' ? mod.exportGiftsPdf : mod.exportGiftsExcel;
+      await fn(list, { title: exportTitle(), dupes });
+      onToast?.(`${kind === 'pdf' ? 'PDF' : 'Excel'} downloaded · ${list.length} entries (${exportTitle()})`);
+    } catch (err) {
+      onToast?.(`Could not create the file: ${err.message}`);
+    } finally {
+      setExporting('');
+    }
+  };
   const dupeCount = Object.keys(dupes).length;
 
   const list = useMemo(
@@ -643,6 +714,7 @@ export function GiftsTab({ password, onToast }) {
               ['Paid (guest confirmed)', 'To verify'],
               ['Received', 'Received'],
               ['Initiated', 'Started'],
+              ['Cancelled', 'Cancelled'],
             ].map(([id, l]) => (
               <button key={id} type="button" onClick={() => setStatus(id)} className={chip(status === id)}>
                 {l}
@@ -668,23 +740,25 @@ export function GiftsTab({ password, onToast }) {
               </button>
             ))}
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={load} disabled={loading} className={smallBtn}>
               <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
+            <button type="button" onClick={() => runExport('excel')} disabled={!!exporting} className={smallBtn}>
+              {exporting === 'excel' ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileSpreadsheet className="h-3 w-3 text-emerald-400" />} Excel
+            </button>
+            <button type="button" onClick={() => runExport('pdf')} disabled={!!exporting} className={smallBtn}>
+              {exporting === 'pdf' ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileText className="h-3 w-3 text-rose-300" />} PDF
+            </button>
             <button
               type="button"
-              onClick={() =>
-                downloadCsv('chadivimpulu.csv', [
-                  ['Reference', 'Created', 'Side', 'Name', 'Mobile', 'Email', 'Amount', 'Status', 'UTR / Txn ID', 'Received At', 'Thanked', 'Message', 'Duplicate check'],
-                  ...gifts.map((g) => [
-                    g.Reference, g.Created, g.Side, g.Name, g.Mobile, g.Email, g.Amount, g.Status, g['UTR / Txn ID'], g['Received At'], g.Thanked, g.Message, dupes[g.Reference] || '',
-                  ]),
-                ])
-              }
-              className={smallBtn}
+              onClick={() => {
+                setSelecting((v) => !v);
+                setSelected(new Set());
+              }}
+              className={`${smallBtn} ${selecting ? '!border-rose-400/70 !text-rose-200' : ''}`}
             >
-              <Download className="h-3 w-3" /> Excel / CSV
+              <Trash2 className="h-3 w-3" /> {selecting ? 'Done' : 'Select'}
             </button>
             {sheetUrl && (
               <a href={sheetUrl} target="_blank" rel="noopener noreferrer" className={smallBtn}>
@@ -696,6 +770,28 @@ export function GiftsTab({ password, onToast }) {
             Match each reference (e.g. PS-G-7K2Q) with the note in your UPI / bank history, then mark Received.
           </p>
 
+          {selecting && (
+            <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 rounded-xl border border-rose-400/50 bg-rose-950/80 p-2 text-[10px] text-rose-100">
+              <span className="font-semibold">{selected.size} selected</span>
+              <button type="button" onClick={() => setSelected(new Set(list.map((g) => g.Reference)))} className={smallBtn}>
+                Select all shown ({list.length})
+              </button>
+              {selected.size > 0 && (
+                <button type="button" onClick={() => setSelected(new Set())} className={smallBtn}>
+                  Clear
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={!selected.size || busyRef === '__bulk__'}
+                onClick={() => removeGifts([...selected])}
+                className={`${smallBtn} !border-rose-400 !bg-rose-600/40 !text-white disabled:opacity-50`}
+              >
+                {busyRef === '__bulk__' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} Delete
+                selected
+              </button>
+            </div>
+          )}
           <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
             {list.length === 0 && <li className="py-4 text-center text-[11px] text-[#EBD399]/60">No gifts here yet</li>}
             {list.map((g) => (
@@ -707,6 +803,17 @@ export function GiftsTab({ password, onToast }) {
                     : 'border-[#D4AF5A]/25 bg-theme-deep/80'
                 }`}
               >
+                {selecting && (
+                  <label className="mb-1.5 flex cursor-pointer items-center gap-2 text-[10px] font-semibold text-rose-100">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(g.Reference)}
+                      onChange={() => toggleSelect(g.Reference)}
+                      className="h-4 w-4 accent-rose-500"
+                    />
+                    Select to delete
+                  </label>
+                )}
                 {(dupes[g.Reference] || g.Status === 'Duplicate') && (
                   <p className="mb-1.5 flex items-start gap-1 rounded-lg bg-rose-500/20 px-2 py-1 text-[9.5px] font-semibold text-rose-200">
                     <TriangleAlert className="mt-px h-3 w-3 shrink-0" />
@@ -769,6 +876,15 @@ export function GiftsTab({ password, onToast }) {
                     </button>
                   )}
                   {g.Thanked && <span className="self-center text-[9px] text-emerald-400/80">✓ thanked</span>}
+                  <button
+                    type="button"
+                    disabled={busyRef === g.Reference}
+                    onClick={() => removeGifts([g.Reference])}
+                    className={`${smallBtn} ml-auto !border-rose-400/40 !text-rose-200`}
+                    aria-label={`Delete ${g.Reference}`}
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
                 </div>
               </li>
             ))}

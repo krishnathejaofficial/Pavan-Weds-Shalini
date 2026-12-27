@@ -8,7 +8,7 @@
  *    bless, wish, rsvp, adminVerify, adminGetRsvps, deleteWish, changePassword
  *
  *  Extras (kept in a SEPARATE private sheet, never in the link-shared one):
- *    GET ?action=giftConfig, open, giftIntent, giftPaid,
+ *    GET ?action=giftConfig, open, giftIntent, giftPaid, giftCancel, adminDeleteGifts,
  *    adminRegisterInvites, adminGetInvites, adminGetGifts,
  *    adminGetGiftConfig, adminSaveGiftConfig, adminUpdateGift
  *
@@ -54,9 +54,14 @@ const TABS = {
   },
   // Every step of every payment, in order: QR requested → guest says paid → family confirms → email sent
   log: { title: 'Payment_Log', headers: ['Time', 'Reference', 'Side', 'Name', 'Amount', 'Event', 'Details'] },
+  // Gifts removed from Family Admin are moved here (never lost), with who/when
+  deleted: {
+    title: 'Deleted_Gifts',
+    headers: ['Reference', 'Created', 'Side', 'Name', 'Mobile', 'Email', 'Amount', 'Message', 'Status', 'UTR / Txn ID', 'Paid Marked At', 'Received At', 'Thanked', 'Invite ID', 'Flag', 'Deleted At', 'Reason'],
+  },
 };
 
-const GIFT_STATUSES = ['Initiated', 'Paid (guest confirmed)', 'Received', 'Not received', 'Duplicate'];
+const GIFT_STATUSES = ['Initiated', 'Paid (guest confirmed)', 'Received', 'Not received', 'Duplicate', 'Cancelled'];
 const SETTING_KEYS = ['giftsEnabled', 'groomUpiId', 'groomPayee', 'brideUpiId', 'bridePayee', 'notifyEmail', 'guestEmailReceipt'];
 
 /* ================= HTTP entry points ================= */
@@ -111,6 +116,8 @@ function doPost(e) {
         return json_(giftIntent_(body));
       case 'giftPaid':
         return json_(giftPaid_(body));
+      case 'giftCancel':
+        return json_(giftCancel_(body));
 
       /* ---- Extras: Family Admin ---- */
       case 'adminRegisterInvites':
@@ -131,6 +138,9 @@ function doPost(e) {
       case 'adminUpdateGift':
         requireAdmin_(body.password);
         return json_(updateGift_(body));
+      case 'adminDeleteGifts':
+        requireAdmin_(body.password);
+        return json_(deleteGifts_(body));
 
       default:
         return json_({ ok: false, error: 'Unknown action' });
@@ -407,6 +417,12 @@ function styleAllSheets_() {
   const log = tab_('log');
   styleTab_(log, { widths: [150, 105, 70, 160, 90, 200, 320], wrap: [7], center: [2, 3], money: [5] });
   logRules_(log);
+  const bin = tab_('deleted');
+  styleTab_(bin, { widths: [105, 140, 70, 160, 115, 190, 90, 220, 160, 125, 140, 140, 150, 85, 200, 140, 200], wrap: [8, 15, 17], center: [1, 3, 9], text: [5, 10], money: [7] });
+  bin.setTabColor('#999999');
+  tab_('gifts').setTabColor(PALETTE.goldDark);
+  log.setTabColor('#1F3F7A');
+  giftRules_(tab_('gifts'));
   buildSummary_();
 }
 
@@ -468,6 +484,7 @@ function giftRules_(sh) {
     f('=' + S + '="Paid (guest confirmed)"', PALETTE.amber, PALETTE.amberText, false),
     f('=' + S + '="Not received"', '#F3E3E3', '#7A2E2E', false),
     f('=' + S + '="Initiated"', PALETTE.grey, PALETTE.greyText, false),
+    f('=' + S + '="Cancelled"', '#F5F5F5', '#9E9E9E', false),
   ]);
   // Status dropdown so nobody types a wrong value by hand
   status.setDataValidation(
@@ -486,6 +503,8 @@ function logRules_(sh) {
   };
   sh.setConditionalFormatRules([
     rule('duplicate', PALETTE.red, PALETTE.redText),
+    rule('Deleted', '#EEEEEE', '#777777'),
+    rule('Cancelled', '#F5F5F5', '#9E9E9E'),
     rule('Received', PALETTE.green, PALETTE.greenText),
     rule('email', '#E3ECFA', '#1F3F7A'),
     rule('paid', PALETTE.amber, PALETTE.amberText),
@@ -684,7 +703,7 @@ function giftIntent_(b) {
       if (token) cache.put('gtok_' + token, String(r[0]), 21600);
       return reply(i + 2, true);
     }
-    if (!earlierPaidRef && r[8] !== 'Duplicate') earlierPaidRef = String(r[0]);
+    if (!earlierPaidRef && r[8] !== 'Duplicate' && r[8] !== 'Cancelled') earlierPaidRef = String(r[0]);
   }
 
   // Light spam guard: at most 8 new gift requests per contact per hour
@@ -773,6 +792,53 @@ function giftPaid_(b) {
     logGift_(rec, 'Family alert email failed', String((err && err.message) || err));
   }
   return { ok: true, ref: ref, status: rec['Status'] };
+}
+
+// Guest started a new gift instead: the old, unpaid QR is marked Cancelled (paid ones are never touched)
+function giftCancel_(b) {
+  const ref = String(b.ref || '').trim().toUpperCase();
+  if (!/^PS-[GB]-[A-Z0-9]{5}$/.test(ref)) throw new Error('Unknown reference');
+  const sh = tab_('gifts');
+  const row = findRow_(sh, 1, ref);
+  if (!row) return { ok: true };
+  const H = TABS.gifts.headers;
+  const c = H.indexOf('Status') + 1;
+  if (sh.getRange(row, c).getValue() === 'Initiated') {
+    sh.getRange(row, c).setValue('Cancelled');
+    logGift_(rowObject_(sh, row, H), 'Cancelled by guest', 'Guest started a new gift');
+  }
+  return { ok: true };
+}
+
+// Family Admin: remove fake / test / duplicate gifts. Rows are MOVED to Deleted_Gifts, not destroyed.
+function deleteGifts_(b) {
+  const refs = (Array.isArray(b.refs) ? b.refs : [b.ref])
+    .map(function (r) { return String(r || '').trim().toUpperCase(); })
+    .filter(function (r) { return /^PS-[GB]-[A-Z0-9]{5}$/.test(r); })
+    .slice(0, 200);
+  if (!refs.length) throw new Error('Nothing selected');
+  const reason = cleanText_(b.reason, 80) || 'Removed by family';
+  const sh = tab_('gifts');
+  const bin = tab_('deleted');
+  const H = TABS.gifts.headers;
+  const last = sh.getLastRow();
+  if (last < 2) return { ok: true, deleted: 0 };
+  const values = sh.getRange(2, 1, last - 1, H.length).getValues();
+  const rows = [];
+  values.forEach(function (r, i) {
+    if (refs.indexOf(String(r[0])) !== -1) rows.push(i + 2);
+  });
+  const stamp = now_();
+  // Copy to the archive first, then delete from the bottom up so row numbers stay valid
+  rows.forEach(function (row) {
+    const rec = values[row - 2].slice();
+    bin.appendRow(rec.concat([stamp, safe_(reason)]));
+    const o = {};
+    H.forEach(function (h, i) { o[h] = rec[i]; });
+    logGift_(o, 'Deleted by family', reason);
+  });
+  rows.sort(function (a, b) { return b - a; }).forEach(function (row) { sh.deleteRow(row); });
+  return { ok: true, deleted: rows.length };
 }
 
 function updateGift_(b) {

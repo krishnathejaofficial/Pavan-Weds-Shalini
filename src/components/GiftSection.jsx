@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ChevronDown, Copy, Gift, HelpCircle, IndianRupee, Loader2, Smartphone, X } from 'lucide-react';
 import { TemplePillarCorners } from './TempleFrames';
 import { HaldiKumkumCorners } from './TraditionalEffects';
-import { createGiftIntent, extrasConfigured, fetchGiftConfig, markGiftPaid } from '../utils/extrasBackend';
+import { cancelGift, createGiftIntent, extrasConfigured, fetchGiftConfig, markGiftPaid } from '../utils/extrasBackend';
 
 /**
  * Chadivimpulu (ఆశీర్వాద కానుక): separate Groom-side and Bride-side UPI QR codes.
@@ -216,6 +216,31 @@ export default function GiftSection({ guestName = '', side = 'both', inviteId = 
     } catch {}
   };
 
+  // Start a brand-new gift (another amount, another side, or for someone else in the family).
+  // The old unpaid QR is cancelled on the server so it never shows up as a duplicate.
+  const startNewGift = ({ ask = true } = {}) => {
+    if (pending) {
+      if (
+        ask &&
+        !window.confirm(
+          `Start a new gift?\n\nThe QR with reference ${pending.ref} will be cancelled.\n` +
+            `If you have ALREADY PAID it, tap "Cancel" here and use "I have paid" first.`
+        )
+      )
+        return;
+      cancelGift(pending.ref).catch(() => {});
+    }
+    savePending(null);
+    tokenRef.current = newToken();
+    setDone(null);
+    setConfirming(false);
+    setUtr('');
+    setError('');
+    setNoUtrWarned(false);
+    setShowUtrHelp(false);
+    setForm((f) => ({ ...f, amount: '', message: '' }));
+  };
+
   const handleStart = async (e) => {
     e.preventDefault();
     if (inFlight.current) return;
@@ -329,6 +354,18 @@ export default function GiftSection({ guestName = '', side = 'both', inviteId = 
         <Gift className="h-5 w-5 text-[#FFF3C4]" />
         <span>{pending ? 'Continue Gift' : 'Gift'}</span>
       </motion.button>
+      {pending && (
+        <button
+          type="button"
+          onClick={() => {
+            startNewGift();
+            setOpen(true);
+          }}
+          className="mt-2 text-[10.5px] font-medium text-[#F7E7B7] underline decoration-[#D4AF5A]/60 underline-offset-4"
+        >
+          or make a new gift
+        </button>
+      )}
       <p className="mt-2 text-[10px] tracking-[0.14em] text-[#EBD399]/70">
         <span lang="te">చదివింపులు</span> · Chadivimpulu
       </p>
@@ -429,16 +466,25 @@ export default function GiftSection({ guestName = '', side = 'both', inviteId = 
                       <p className="mt-2 text-[10px] uppercase tracking-[0.18em] text-[#D4AF5A]">
                         Reference · {done.ref}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDone(null);
-                          setOpen(false);
-                        }}
-                        className="mt-4 rounded-full border border-[#D4AF5A]/45 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#EBD399]"
-                      >
-                        Done
-                      </button>
+                      <div className="mt-4 flex flex-col items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startNewGift({ ask: false })}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF5A] bg-[#D4AF5A]/15 px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#FFF3C4]"
+                        >
+                          <Gift className="h-3.5 w-3.5" /> Make another gift
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDone(null);
+                            setOpen(false);
+                          }}
+                          className="rounded-full border border-[#D4AF5A]/45 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#EBD399]"
+                        >
+                          Done
+                        </button>
+                      </div>
                     </motion.div>
                   ) : pending ? (
                     <motion.div
@@ -601,14 +647,15 @@ export default function GiftSection({ guestName = '', side = 'both', inviteId = 
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            savePending(null);
-                            setError('');
-                          }}
-                          className="mt-2 w-full text-center text-[10px] uppercase tracking-[0.14em] text-[#EBD399]/60 hover:text-[#FFF3C4]"
+                          disabled={busy}
+                          onClick={() => startNewGift()}
+                          className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D4AF5A]/45 px-5 py-2 text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#EBD399] hover:text-[#FFF3C4]"
                         >
-                          Cancel
+                          <Gift className="h-3.5 w-3.5" /> New gift (different amount / side / person)
                         </button>
+                        <p className="mt-1 text-center text-[9.5px] text-[#EBD399]/55">
+                          Already paid this one? Tap <b>I have paid</b> first, then you can make another gift.
+                        </p>
                       </div>
                     </motion.div>
                   ) : confirming ? (
