@@ -2,6 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Globe, Volume2, VolumeX, Check } from 'lucide-react';
 import { LANGS } from '../data/translations';
+import { PHONE } from '../utils/perf';
+import { usePageProgress } from '../hooks/usePageProgress';
+
+// Phones use the lighter progress tracker (no layout reads while scrolling)
+const useProgressBar = PHONE
+  ? usePageProgress
+  : () => {
+      const { scrollYProgress } = useScroll();
+      return useSpring(scrollYProgress, { stiffness: 140, damping: 24, restDelta: 0.001 });
+    };
 
 export default function FloatingControls({
   visible,
@@ -12,8 +22,7 @@ export default function FloatingControls({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 24, restDelta: 0.001 });
+  const scaleX = useProgressBar();
 
   useEffect(() => {
     const onDocClick = (e) => {

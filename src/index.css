@@ -220,3 +220,57 @@
   0%, 100% { transform: rotate(-2.5deg); }
   50% { transform: rotate(2.5deg); }
 }
+
+/* ---------------- Phone performance modes (set by src/utils/perf.js) ---------------- */
+/* Phones: lighter glass blur (blur cost grows with its radius) and a still film grain */
+.fx-phone .backdrop-blur-md,
+.fx-phone .backdrop-blur-lg,
+.fx-phone .backdrop-blur-xl {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.fx-phone .film-grain {
+  animation: none;
+}
+/* Weak / data-saver phones: no glass blur or grain at all (cards keep their solid tint) */
+.fx-lite [class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.fx-lite .film-grain {
+  display: none;
+}
+.fx-lite .star-twinkle,
+.fx-lite .smoke-wisp,
+.fx-lite .garland-sway {
+  animation: none;
+}
+
+/* Always-running decorations as CSS animations: they run on the graphics chip and cost nothing off-screen */
+.fx-spin-54 { animation: fx-spin 54s linear infinite; }
+.fx-spin-38-rev { animation: fx-spin 38s linear infinite reverse; }
+.fx-tilt-x { animation: fx-tilt-x 4.5s ease-in-out infinite alternate; }
+.fx-tilt-y { animation: fx-tilt-y 4s ease-in-out infinite alternate; }
+.fx-bob { animation: fx-bob 3.6s ease-in-out infinite; }
+.fx-glow-pulse { animation: fx-glow-pulse 1.8s ease-in-out infinite; }
+.fx-breathe-16 { animation: fx-breathe 16s ease-in-out infinite; }
+.fx-breathe-10 { animation: fx-breathe 10s ease-in-out infinite; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+@keyframes fx-tilt-x { from { transform: perspective(1000px) rotateX(14deg); } to { transform: perspective(1000px) rotateX(24deg); } }
+@keyframes fx-tilt-y { from { transform: perspective(1000px) rotateY(-12deg); } to { transform: perspective(1000px) rotateY(12deg); } }
+@keyframes fx-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes fx-glow-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.92); } 50% { opacity: 0.7; transform: scale(1.08); } }
+@keyframes fx-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) {
+  .fx-spin-54, .fx-spin-38-rev, .fx-tilt-x, .fx-tilt-y, .fx-bob, .fx-glow-pulse, .fx-breathe-16, .fx-breathe-10 { animation: none; }
+}
+/* Phones: lamp flicker with opacity (graphics chip) instead of a brightness filter (repainted every frame) */
+.fx-phone .lamp-halo {
+  animation-name: lamp-halo-soft;
+}
+@keyframes lamp-halo-soft {
+  0% { opacity: 0.85; }
+  40% { opacity: 1; }
+  70% { opacity: 0.78; }
+  100% { opacity: 0.95; }
+}

@@ -52,18 +52,14 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
 
   useEffect(() => {
     let mounted = true;
+    // Only what this door screen shows. Everything else loads later, as the guest scrolls to it,
+    // so phones on mobile data can open the invitation in a couple of seconds.
     const assetUrls = [
       WEDDING_CONFIG.images.real.lampLit,
       WEDDING_CONFIG.images.real.lampUnlit,
       WEDDING_CONFIG.images.royalCrest,
       WEDDING_CONFIG.images.templeDoors,
       WEDDING_CONFIG.images.sacredMandala,
-      WEDDING_CONFIG.images.floralGarland,
-      WEDDING_CONFIG.images.stationeryBg,
-      WEDDING_CONFIG.images.mandapPalace,
-      WEDDING_CONFIG.images.receptionPalace,
-      WEDDING_CONFIG.heroPhoto,
-      ...WEDDING_CONFIG.photos.map((p) => p.src),
     ];
     const uniqueUrls = [...new Set(assetUrls)];
     let loaded = 0;
@@ -92,13 +88,20 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
     );
 
     const fontPromise = (document.fonts ? document.fonts.ready : Promise.resolve()).then(bump);
-    const timeout = new Promise((resolve) => setTimeout(resolve, 6500));
+    const timeout = new Promise((resolve) => setTimeout(resolve, 3500));
 
     Promise.race([Promise.all([...imagePromises, fontPromise]), timeout]).then(() => {
       if (!mounted) return;
       setProgress(100);
+      // Warm up the couple photo that appears right after the doors open
+      try {
+        new Image().src = WEDDING_CONFIG.heroPhoto;
+      } catch {}
       setTimeout(() => {
         if (mounted) setReady(true);
+        // The door artwork is in: the rest of the page may now load behind the doors
+        window.__gateReady = true;
+        window.dispatchEvent(new Event('wedding-gate-ready'));
       }, 250);
     });
 
@@ -131,6 +134,7 @@ export default function IntroGate({ guestName, side = 'both', t, onUnveil }) {
     <AnimatePresence>
       <motion.div
         key="intro-gate"
+        data-intro-gate=""
         initial={{ opacity: 1 }}
         animate={{ opacity: opening ? 0 : 1 }}
         transition={{ duration: 0.9, delay: opening ? 1.05 : 0, ease: 'easeInOut' }}

@@ -521,7 +521,7 @@ export default function GiftSection({ guestName = '', side = 'both', inviteId = 
                       >
                         <HaldiKumkumCorners inset="3%" />
                         {qr ? (
-                          <img src={qr} alt="UPI QR code" className="aspect-square w-full" />
+                          <img loading="lazy" decoding="async" src={qr} alt="UPI QR code" className="aspect-square w-full" />
                         ) : (
                           <div className="flex aspect-square w-full items-center justify-center">
                             <Loader2 className="h-6 w-6 animate-spin text-[#9B1124]" />

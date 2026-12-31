@@ -49,7 +49,7 @@ export function SectionHeader({ eyebrow, title, subtitle }) {
         className="relative cursor-pointer select-none focus:outline-none"
       >
         <div className="relative mx-auto mb-1 h-8 w-5">
-          <motion.img
+          <motion.img loading="lazy" decoding="async"
             key={rings}
             src={WEDDING_CONFIG.images.generated.templeBell}
             alt=""

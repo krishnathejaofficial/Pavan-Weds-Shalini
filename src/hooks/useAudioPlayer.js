@@ -13,23 +13,19 @@ export function useAudioPlayer(songUrl, targetVolume = 0.55) {
   useEffect(() => {
     const audio = new Audio();
     audio.loop = true;
-    audio.preload = 'auto';
+    // Stream the song when it starts playing (the tap that opens the doors) instead of
+    // downloading the whole file (~4 MB) during page load, which made phones slow to open.
+    audio.preload = 'none';
     audio.setAttribute('playsinline', '');
     audio.setAttribute('webkit-playsinline', '');
+    audio.src = songUrl;
     audioRef.current = audio;
 
     let active = true;
-    fetch(songUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error('Audio fetch failed');
-        return res.blob();
-      })
-      .then((blob) => {
-        if (active) audio.src = URL.createObjectURL(blob);
-      })
-      .catch(() => {
-        if (active) audio.src = songUrl;
-      });
+    // Once the page has settled, fetch just the first part so playback starts instantly
+    const warm = setTimeout(() => {
+      if (active && !playingRef.current && !navigator.connection?.saveData) audio.preload = 'metadata';
+    }, 2500);
 
     const onVisibility = () => {
       if (document.hidden) {
@@ -44,6 +40,7 @@ export function useAudioPlayer(songUrl, targetVolume = 0.55) {
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       active = false;
+      clearTimeout(warm);
       document.removeEventListener('visibilitychange', onVisibility);
       clearInterval(fadeTimerRef.current);
       clearTimeout(pauseTimerRef.current);

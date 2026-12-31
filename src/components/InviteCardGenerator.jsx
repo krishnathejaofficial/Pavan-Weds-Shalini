@@ -91,8 +91,8 @@ async function renderCouturePoster(canvas, { format, templateId, guestName, side
   const [coupleHero, coupleRose, crestMaroon, crestBlue, socialPosterImg, patrikaBgImg, mandapImg] =
     await Promise.all([
       loadImage(WEDDING_CONFIG.heroPhoto),
-      loadImage('/assets/photos/p4.jpg'),
-      loadImage('/images/royal-crest.jpg'),
+      loadImage('/assets/photos/p4.webp'),
+      loadImage('/images/royal-crest.webp'),
       loadImage(WEDDING_CONFIG.images.royalCrest),
       loadImage(WEDDING_CONFIG.images.socialPosterBg),
       loadImage(WEDDING_CONFIG.images.patrikaBg),
@@ -579,7 +579,7 @@ export default function InviteCardGenerator({ t, guestName, side = 'both', theme
         {/* High-Res Live WYSIWYG Preview */}
         <div className="relative z-10 mx-auto flex justify-center">
           {previewUrl ? (
-            <img
+            <img loading="lazy" decoding="async"
               src={previewUrl}
               alt="Couture Wedding Social Invite Preview"
               className={`rounded-2xl border-2 border-[#D4AF5A]/75 object-contain shadow-[0_20px_50px_rgba(0,0,0,0.7)] transition-all duration-300 ${

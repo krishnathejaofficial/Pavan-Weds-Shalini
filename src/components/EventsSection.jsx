@@ -107,7 +107,7 @@ export default function EventsSection({ lang, t, onTapSound }) {
                 {/* Sculpted Hindu Temple-Arch Scenic Window */}
                 <div className="relative overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-[#D4AF5A]/75 bg-theme-deep p-1 shadow-inner">
                   <div className="relative h-52 overflow-hidden rounded-t-[124px] rounded-b-xl border border-[#D4AF5A]/35">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={ev.image}
                       alt={t[`e_${ev.id}`]}
                       className="h-full w-full object-cover object-center transition duration-700 hover:scale-105"

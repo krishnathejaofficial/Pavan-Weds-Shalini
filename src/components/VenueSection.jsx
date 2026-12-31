@@ -58,7 +58,7 @@ export default function VenueSection({ t, onToast }) {
             aria-label={t.dir}
             className="group relative block h-48 overflow-hidden rounded-2xl border border-[#D4AF5A]/45 bg-theme-deep"
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={WEDDING_CONFIG.images.mandapPalace}
               alt={WEDDING_CONFIG.venueName}
               className="h-full w-full object-cover opacity-50 transition duration-700 group-hover:scale-105"

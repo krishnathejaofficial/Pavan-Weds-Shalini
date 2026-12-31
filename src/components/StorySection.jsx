@@ -80,7 +80,6 @@ export default function StorySection({ t, lang }) {
           {photos.map((photo, idx) => (
             <motion.button
               key={photo.src}
-              layout
               type="button"
               onClick={() => setLightboxIdx(idx)}
               whileTap={{ scale: 0.98 }}
@@ -171,7 +170,7 @@ export default function StorySection({ t, lang }) {
               className="relative flex max-h-[86dvh] w-full max-w-md flex-col items-center"
             >
               <div className="relative overflow-hidden rounded-2xl border border-[#D4AF5A]/50 bg-theme-deep shadow-2xl">
-                <img
+                <img loading="lazy" decoding="async"
                   src={photos[lightboxIdx].src}
                   alt={t.cap[photos[lightboxIdx].captionIdx ?? lightboxIdx] || ''}
                   className="max-h-[70dvh] w-auto max-w-full object-contain"

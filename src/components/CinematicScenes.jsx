@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 import { AgarbattiSmoke } from './TraditionalEffects';
+import { assetExists } from '../utils/assetExists';
+import { PHONE } from '../utils/perf';
 
 /**
  * Cinematic layer: realistic artwork, film look and scene sequences.
@@ -13,6 +15,8 @@ const existsCache = new Map();
 
 function probeImage(src) {
   if (!src) return Promise.resolve(false);
+  const known = assetExists(src);
+  if (known !== null) return Promise.resolve(known);
   if (existsCache.has(src)) return existsCache.get(src);
   const p = new Promise((resolve) => {
     const img = new Image();
@@ -64,7 +68,7 @@ export function OptionalArt({ src, alt = '', className = '', style, fadeIn = tru
   const ok = useImageExists(src);
   if (!ok) return null;
   return (
-    <motion.img
+    <motion.img loading="lazy" decoding="async"
       src={src}
       alt={alt}
       aria-hidden={alt ? undefined : 'true'}
@@ -100,7 +104,7 @@ export function RealLamp({ lit = false, mirror = false, smoke = false, className
           background: 'radial-gradient(ellipse, rgba(255,170,70,0.45) 0%, rgba(255,140,40,0) 70%)',
         }}
       />
-      <img
+      <img loading="lazy" decoding="async"
         src={unlitSrc}
         alt=""
         draggable={false}
@@ -111,7 +115,7 @@ export function RealLamp({ lit = false, mirror = false, smoke = false, className
             : 'brightness(0.5) saturate(0.75) drop-shadow(0 6px 14px rgba(0,0,0,0.65))',
         }}
       />
-      <img
+      <img loading="lazy" decoding="async"
         src={litSrc}
         alt=""
         draggable={false}
@@ -165,13 +169,26 @@ export function FilmLook() {
 
 /* ---------------- Closing scene: temple shrine + end credits ---------------- */
 
-export function ClosingShrine({ children }) {
-  const gen = WEDDING_CONFIG.images.generated;
-  const ref = useRef(null);
+// Phones: the shrine settles in once when it comes into view, instead of tracking every scroll frame
+function useShrineMotion(ref) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
   const smooth = useSpring(scrollYProgress, { stiffness: 60, damping: 22 });
   const scale = useTransform(smooth, [0, 1], [1.12, 1]);
   const y = useTransform(smooth, [0, 1], ['6%', '0%']);
+  return { style: { scale, y } };
+}
+const useShrineReveal = () => ({
+  initial: { scale: 1.12, y: '6%' },
+  whileInView: { scale: 1, y: '0%' },
+  viewport: { once: true, margin: '0px 0px -15% 0px' },
+  transition: { duration: 1.6, ease: [0.22, 1, 0.36, 1] },
+});
+const useShrine = PHONE ? useShrineReveal : useShrineMotion;
+
+export function ClosingShrine({ children }) {
+  const gen = WEDDING_CONFIG.images.generated;
+  const ref = useRef(null);
+  const shrineMotion = useShrine(ref);
   const kumbham = useFirstExisting(gen.purnaKumbham);
 
   return (
@@ -183,11 +200,11 @@ export function ClosingShrine({ children }) {
           maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%, #000 72%, transparent 100%)',
         }}
       >
-        <motion.img
+        <motion.img loading="lazy" decoding="async"
           src={WEDDING_CONFIG.images.templeShrine}
           alt=""
           aria-hidden="true"
-          style={{ scale, y }}
+          {...shrineMotion}
           className="block aspect-[4/3] w-full object-cover"
         />
         <div
@@ -204,10 +221,10 @@ export function ClosingShrine({ children }) {
             className="w-[44%]"
           >
             {kumbham ? (
-              <img src={kumbham} alt="Purna Kumbham" className="w-full drop-shadow-[0_10px_25px_rgba(0,0,0,0.7)]" />
+              <img loading="lazy" decoding="async" src={kumbham} alt="Purna Kumbham" className="w-full drop-shadow-[0_10px_25px_rgba(0,0,0,0.7)]" />
             ) : (
               /* Kalash & lamps on velvet, feathered so it sits inside the shrine's own velvet */
-              <img
+              <img loading="lazy" decoding="async"
                 src={WEDDING_CONFIG.images.kalashBlessings}
                 alt="Mangala Kalash with Kuthuvilakku lamps"
                 className="aspect-square w-full object-cover"
@@ -283,7 +300,7 @@ export function RsvpBlessingScene() {
             transition={{ duration: 6, ease: 'linear' }}
             className="w-full overflow-hidden rounded-2xl border border-[#D4AF5A]/50 shadow-2xl"
           >
-            <motion.img
+            <motion.img loading="lazy" decoding="async"
               src={src}
               alt="Decorated temple elephants welcoming you"
               initial={{ scale: 1.12 }}

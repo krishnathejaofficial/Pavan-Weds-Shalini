@@ -27,6 +27,7 @@ import { DiyaScrollRail, SumuhurthamMoment } from './components/TraditionalEffec
 import { fetchSheetState, sendBlessingToSheet } from './utils/sheetsBackend';
 import { extrasConfigured, logInviteOpen } from './utils/extrasBackend';
 import { inviteIdFor } from './utils/inviteId';
+import { LANTERNS } from './utils/perf';
 
 // Heavy, non-critical pieces are split into their own chunks:
 // - Three.js lanterns (~500 KB) load right after the first paint
@@ -79,6 +80,41 @@ export default function App() {
     return p === '1' || p === 'true';
   });
   const [pushpanjaliOpen, setPushpanjaliOpen] = useState(false);
+  // The door screen and first section render first; the rest of the page is built a moment later,
+  // while the guest is still on the door screen, so the invitation appears much sooner on phones.
+  const [restMounted, setRestMounted] = useState(!showIntro);
+  useEffect(() => {
+    if (restMounted) return undefined;
+    let idle = 0;
+    const go = () => setRestMounted(true);
+    // Wait until the door artwork has loaded, so the rest of the page doesn't compete with it on slow data
+    const start = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 0);
+    };
+    if (window.__gateReady) start();
+    else window.addEventListener('wedding-gate-ready', start, { once: true });
+    const timer = setTimeout(start, 6000);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('wedding-gate-ready', start);
+      if (idle && window.cancelIdleCallback) window.cancelIdleCallback(idle);
+    };
+  }, [restMounted]);
+  // 3D lanterns (~500 KB + a WebGL loop) start a few seconds after the doors open, when the phone is idle.
+  // Weak / data-saver phones skip them.
+  const [lanternsOn, setLanternsOn] = useState(false);
+  useEffect(() => {
+    if (!LANTERNS || showIntro || lanternsOn) return undefined;
+    let idle = 0;
+    const timer = setTimeout(() => {
+      const go = () => setLanternsOn(true);
+      idle = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 0);
+    }, 3500);
+    return () => {
+      clearTimeout(timer);
+      if (idle && window.cancelIdleCallback) window.cancelIdleCallback(idle);
+    };
+  }, [showIntro, lanternsOn]);
   const [wishes, setWishes] = useState([]);
   const [loadingWishes, setLoadingWishes] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -263,12 +299,14 @@ export default function App() {
     <div className="min-h-[100dvh] w-full bg-theme-outer text-[#FBF7EE]">
       {/* Dedicated Mobile-Phone-Screen Stage */}
       <div className="royal-surface relative mx-auto min-h-[100dvh] w-full max-w-[440px] overflow-x-clip shadow-[0_0_95px_rgba(0,0,0,0.85)] md:border-x md:border-[#D4AF5A]/25">
-        <CinemaBackdrop />
+        {(restMounted || !showIntro) && <CinemaBackdrop />}
         {/* Night sky of the 3 AM Muhurtham with Saptarishi & Vasishta–Arundhati */}
         <ArundhatiSky />
-        <Suspense fallback={null}>
-          <ThreeLanternsCanvas />
-        </Suspense>
+        {lanternsOn && (
+          <Suspense fallback={null}>
+            <ThreeLanternsCanvas />
+          </Suspense>
+        )}
         <ParticleCanvas />
 
         {showIntro && (
@@ -295,6 +333,8 @@ export default function App() {
         />
 
         <main className="relative z-20 isolate">
+          {(restMounted || !showIntro) && (
+          <>
           {/* First Screen: Couple Photo, Names, Countdown/Live Mode & Calendar */}
           <HeroSection
             t={t}
@@ -383,6 +423,8 @@ export default function App() {
               setAdminOpen(true);
             }}
           />
+          </>
+          )}
         </main>
 
         {adminLoaded && (

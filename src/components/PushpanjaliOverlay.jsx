@@ -46,12 +46,10 @@ export default function PushpanjaliOverlay({ open, count, onClose, onShowerMore,
             {/* Couple Photo framed inside 24k Gold Temple Arch */}
             <div className="mx-auto mt-3 overflow-hidden rounded-t-[140px] rounded-b-2xl border-2 border-[#D4AF5A]/75 bg-theme-deep p-1 shadow-xl">
               <div className="relative aspect-[4/3] overflow-hidden rounded-t-[132px] rounded-b-xl">
-                <motion.img
-                  src="/assets/photos/p4.jpg"
+                <img loading="lazy" decoding="async"
+                  src="/assets/photos/p4.webp"
                   alt="Pavan & Shalini"
-                  animate={{ scale: [1.0, 1.06, 1.0] }}
-                  transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-full w-full object-cover object-[50%_25%]"
+                  className="fx-breathe-10 h-full w-full object-cover object-[50%_25%]"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-theme-deep/70 via-transparent to-transparent" />
               </div>

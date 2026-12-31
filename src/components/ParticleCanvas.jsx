@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
+import { LITE, PHONE } from '../utils/perf';
 
 /**
  * 60fps Canvas Particle Engine:
@@ -13,7 +14,7 @@ export default function ParticleCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, PHONE ? 1.25 : 1.75);
 
     let width = Math.min(window.innerWidth, 440);
     let height = window.innerHeight;
@@ -27,14 +28,24 @@ export default function ParticleCanvas() {
     window.addEventListener('resize', resize);
 
     // Preload real photorealistic flower sprites
+    // Flower sprites load once the door artwork is in (they are only needed after the doors open)
     const loadedSprites = [];
-    (WEDDING_CONFIG.images.flowerSprites || []).forEach((src) => {
-      const img = new Image();
-      img.onload = () => loadedSprites.push(img);
-      img.src = src;
-    });
+    let spritesRequested = false;
+    const loadSprites = () => {
+      if (spritesRequested) return;
+      spritesRequested = true;
+      (WEDDING_CONFIG.images.flowerSprites || []).forEach((src) => {
+        const img = new Image();
+        img.onload = () => loadedSprites.push(img);
+        img.src = src;
+      });
+    };
+    if (window.__gateReady || !document.querySelector('[data-intro-gate]')) setTimeout(loadSprites, 0);
+    window.addEventListener('wedding-gate-ready', loadSprites, { once: true });
+    const spriteTimer = setTimeout(loadSprites, 6000);
 
-    const dust = Array.from({ length: 22 }, () => ({
+    // Weak phones: no ambient dust, the canvas sleeps until a flower shower is triggered
+    const dust = Array.from({ length: LITE ? 0 : PHONE ? 14 : 22 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       r: 0.9 + Math.random() * 1.7,
@@ -152,14 +163,26 @@ export default function ParticleCanvas() {
       }
     };
 
-    const onBurst = (e) => spawnBurst(e.detail || {});
+    let wake = () => {};
+    const onBurst = (e) => {
+      loadSprites();
+      spawnBurst(e.detail || {});
+      wake();
+    };
     window.addEventListener('wedding-burst', onBurst);
 
     // "Reduce motion": gold dust stays still; guest-triggered flower showers still play
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     let rafId = 0;
+    let tick = 0;
     const render = () => {
+      rafId = 0;
+      // Phones: when only the slow gold dust is moving, 30 fps is enough
+      if (PHONE && !bursts.length && tick++ % 2) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
@@ -231,7 +254,12 @@ export default function ParticleCanvas() {
           ctx.restore();
         }
       }
+      // Nothing left to draw: stop the loop (a new shower starts it again)
+      if (!dust.length && !bursts.length) return;
       rafId = requestAnimationFrame(render);
+    };
+    wake = () => {
+      if (!rafId) rafId = requestAnimationFrame(render);
     };
 
     rafId = requestAnimationFrame(render);
@@ -239,6 +267,8 @@ export default function ParticleCanvas() {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('wedding-burst', onBurst);
+      window.removeEventListener('wedding-gate-ready', loadSprites);
+      clearTimeout(spriteTimer);
     };
   }, []);
 

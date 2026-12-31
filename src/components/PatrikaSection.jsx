@@ -128,7 +128,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
         subtitle={t.patrikaSub}
       />
 
-      {/* Tanjore-style Kalyanam painting: appears once public/images/tanjore-kalyanam.jpg exists */}
+      {/* Tanjore-style Kalyanam painting: appears once public/images/tanjore-kalyanam.webp exists */}
       <TanjoreFrame src={WEDDING_CONFIG.images.tanjoreKalyanam} alt="Tanjore painting" className="mb-7" />
 
       {/* Mode Switcher: Royal Scroll (default) vs Lagna Patrika */}
@@ -181,7 +181,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
               style={{ backfaceVisibility: 'hidden' }}
               className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#D4AF5A]/80 shadow-[0_26px_65px_rgba(0,0,0,0.75)]"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={WEDDING_CONFIG.images.patrikaBg}
                 alt=""
                 className="pointer-events-none absolute inset-0 h-full w-full object-fill"
@@ -201,8 +201,8 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
 
                 <div className="flex flex-col items-center">
                   <div className="h-[68px] w-[68px] overflow-hidden rounded-full border-2 border-[#B3162F] bg-[#3B0915] p-0.5 shadow-lg ring-2 ring-[#D4AF5A]">
-                    <img
-                      src="/images/royal-crest.jpg"
+                    <img loading="lazy" decoding="async"
+                      src="/images/royal-crest.webp"
                       alt="Sri Ganesha"
                       className="h-full w-full rounded-full object-cover"
                     />
@@ -240,7 +240,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
               style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
               className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#D4AF5A]/80 shadow-[0_26px_65px_rgba(0,0,0,0.75)]"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={WEDDING_CONFIG.images.patrikaBg}
                 alt=""
                 className="pointer-events-none absolute inset-0 h-full w-full object-fill"
@@ -311,7 +311,7 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
               style={{ transformOrigin: 'top center', transformStyle: 'preserve-3d' }}
               className="relative mx-2 overflow-hidden border-x-2 border-[#D4AF5A]/85 bg-[#FFF9EA] shadow-[0_24px_55px_rgba(0,0,0,0.6)]"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={WEDDING_CONFIG.images.patrikaBg}
                 alt=""
                 className="pointer-events-none absolute inset-0 h-[470px] w-full object-fill"
@@ -320,8 +320,8 @@ export default function PatrikaSection({ lang, side = 'both', t, onFlipSound, on
 
               <div className="relative z-10 flex h-[470px] flex-col items-center justify-center px-9 pb-[10%] pt-[19%] text-center text-[#5A0E17]">
                 <div className="mb-1 h-11 w-11 overflow-hidden rounded-full border-2 border-[#B3162F] bg-[#3B0915] p-0.5 shadow-md ring-1 ring-[#D4AF5A]">
-                  <img
-                    src="/images/royal-crest.jpg"
+                  <img loading="lazy" decoding="async"
+                    src="/images/royal-crest.webp"
                     alt="Ganesha Crest"
                     className="h-full w-full rounded-full object-cover"
                   />

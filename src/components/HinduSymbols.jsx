@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { WEDDING_CONFIG } from '../data/weddingConfig';
 
 /* Crisp 24k Gold Gradient Defs for architectural geometry */
@@ -23,15 +22,11 @@ export function SacredMandala3D({ size = 340, className = '' }) {
       className={`pointer-events-none ${posClass} flex items-center justify-center ${className}`}
       style={{ width: size, height: size, perspective: '1000px' }}
     >
-      <motion.svg
+      {/* CSS animations (index.css) run on the graphics chip, not the phone's processor */}
+      <div className="fx-tilt-x absolute inset-0" style={{ transformStyle: 'preserve-3d' }}>
+      <svg
         viewBox="0 0 200 200"
-        animate={{ rotateZ: 360, rotateX: [14, 24, 14] }}
-        transition={{
-          rotateZ: { duration: 54, repeat: Infinity, ease: 'linear' },
-          rotateX: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
-        }}
-        className="absolute inset-0 h-full w-full opacity-35"
-        style={{ transformStyle: 'preserve-3d' }}
+        className="fx-spin-54 absolute inset-0 h-full w-full opacity-35"
       >
         <GoldDefs id="m1" />
         <circle cx="100" cy="100" r="95" fill="none" stroke="url(#m1)" strokeWidth="0.6" strokeDasharray="2 5" />
@@ -46,23 +41,20 @@ export function SacredMandala3D({ size = 340, className = '' }) {
             transform={`rotate(${i * 22.5} 100 100)`}
           />
         ))}
-      </motion.svg>
+      </svg>
+      </div>
 
-      <motion.svg
+      <div className="fx-tilt-y absolute inset-6" style={{ transformStyle: 'preserve-3d' }}>
+      <svg
         viewBox="0 0 200 200"
-        animate={{ rotateZ: -360, rotateY: [-12, 12, -12] }}
-        transition={{
-          rotateZ: { duration: 38, repeat: Infinity, ease: 'linear' },
-          rotateY: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
-        }}
-        className="absolute inset-6 h-[calc(100%-48px)] w-[calc(100%-48px)] opacity-45"
-        style={{ transformStyle: 'preserve-3d' }}
+        className="fx-spin-38-rev absolute inset-0 h-full w-full opacity-45"
       >
         <GoldDefs id="m2" />
         <polygon points="100,18 171,141 29,141" fill="none" stroke="url(#m2)" strokeWidth="0.75" />
         <polygon points="100,182 171,59 29,59" fill="none" stroke="url(#m2)" strokeWidth="0.75" />
         <circle cx="100" cy="100" r="54" fill="none" stroke="url(#m2)" strokeWidth="0.7" />
-      </motion.svg>
+      </svg>
+      </div>
     </div>
   );
 }
@@ -70,19 +62,13 @@ export function SacredMandala3D({ size = 340, className = '' }) {
 /* Photorealistic Glowing South Indian Brass Kuthuvilakku Oil Lamp */
 export function DiyaLamp3D({ className = '', sizeClass = 'h-16 w-12 sm:h-20 sm:w-14' }) {
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      animate={{ y: [0, -2, 0] }}
-      transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-      className={`pointer-events-none relative inline-flex items-center justify-center ${sizeClass} ${className}`}
+      className={`fx-bob pointer-events-none relative inline-flex items-center justify-center ${sizeClass} ${className}`}
     >
       {/* Subtle warm flame glow */}
-      <motion.div
-        animate={{ opacity: [0.35, 0.7, 0.45], scale: [0.92, 1.08, 0.96] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-1 h-7 w-7 rounded-full bg-[#FFCB57]/35 blur-md"
-      />
-      <img
+      <div className="fx-glow-pulse absolute top-1 h-7 w-7 rounded-full bg-[#FFCB57]/35 blur-md" />
+      <img loading="lazy" decoding="async"
         src={WEDDING_CONFIG.images.brassDiya}
         alt=""
         style={{
@@ -93,7 +79,7 @@ export function DiyaLamp3D({ className = '', sizeClass = 'h-16 w-12 sm:h-20 sm:w
         }}
         className="h-full w-full object-contain mix-blend-lighten"
       />
-    </motion.div>
+    </div>
   );
 }
 
@@ -105,7 +91,7 @@ export function TempleToranStrip() {
       className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden"
     >
       {/* Real jasmine, marigold & rose garland with brass bells (transparent cut-out) */}
-      <img
+      <img loading="lazy" decoding="async"
         src={WEDDING_CONFIG.images.floralGarland}
         alt=""
         draggable={false}
@@ -118,7 +104,7 @@ export function TempleToranStrip() {
 /* Photorealistic Rose & Jasmine Floral Cluster Accent */
 export function RealFloralAccent({ className = '' }) {
   return (
-    <img
+    <img loading="lazy" decoding="async"
       src={WEDDING_CONFIG.images.floralCorner}
       alt=""
       aria-hidden="true"

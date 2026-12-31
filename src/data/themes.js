@@ -118,18 +118,18 @@ export function pickNextWeddingTheme() {
 
 const ART_VARIANTS = {
   blue: {
-    royalCrest: '/images/royal-crest-blue.jpg',
-    sacredMandala: '/images/sacred-mandala-blue.jpg',
-    kalashBlessings: '/images/kalash-blessings-blue.jpg',
-    closingVelvet: '/images/closing-velvet-blue.jpg',
-    templeShrine: '/images/temple-toran-blue.jpg',
+    royalCrest: '/images/royal-crest-blue.webp',
+    sacredMandala: '/images/sacred-mandala-blue.webp',
+    kalashBlessings: '/images/kalash-blessings-blue.webp',
+    closingVelvet: '/images/closing-velvet-blue.webp',
+    templeShrine: '/images/temple-toran-blue.webp',
   },
   maroon: {
-    royalCrest: '/images/royal-crest.jpg',
-    sacredMandala: '/images/sacred-mandala.jpg',
-    kalashBlessings: '/images/kalash-blessings.jpg',
-    closingVelvet: '/images/closing-velvet.jpg',
-    templeShrine: '/images/temple-toran.jpg',
+    royalCrest: '/images/royal-crest.webp',
+    sacredMandala: '/images/sacred-mandala.webp',
+    kalashBlessings: '/images/kalash-blessings.webp',
+    closingVelvet: '/images/closing-velvet.webp',
+    templeShrine: '/images/temple-toran.webp',
   },
 };
 

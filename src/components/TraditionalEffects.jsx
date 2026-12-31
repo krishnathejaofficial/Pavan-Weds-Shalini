@@ -72,17 +72,34 @@ export function DiyaScrollRail({ visible, count = 9 }) {
   const [lit, setLit] = useState(1);
 
   useEffect(() => {
+    // Page height is measured on resize / every few seconds, never inside a scroll event
+    let max = 0;
+    let raf = 0;
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+    };
     const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      raf = 0;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       setLit(1 + Math.round(p * (count - 1)));
     };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    measure();
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    const timer = setInterval(measure, 3000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      clearInterval(timer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [count]);
 
@@ -304,7 +321,7 @@ export function SumuhurthamMoment({ enabled, onBell }) {
           >
             <div className="sumuhurtham-ring absolute -inset-[7%] rounded-full" />
             <div className="absolute -inset-[16%] rounded-full bg-[radial-gradient(circle,rgba(255,190,90,0.35)_0%,transparent_65%)]" />
-            <img
+            <img loading="lazy" decoding="async"
               src={gen().jeelakarraBellam}
               alt="Jeelakarra-Bellam"
               className="relative h-full w-full rounded-full object-cover shadow-[0_0_60px_rgba(255,180,80,0.45)]"

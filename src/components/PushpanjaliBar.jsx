@@ -15,7 +15,7 @@ export default function PushpanjaliBar({ count, onShower, t }) {
         className="relative overflow-hidden rounded-3xl border border-[#D4AF5A]/55 bg-theme-card/95 p-5 text-center shadow-[0_20px_50px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/10"
       >
         <TemplePillarCorners />
-        <img
+        <img loading="lazy" decoding="async"
           src={WEDDING_CONFIG.images.sacredMandala}
           alt=""
           className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full object-cover opacity-10 mix-blend-lighten"

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { PHONE } from '../utils/perf';
 
 /**
  * 3D WebGL Floating Golden Temple Lanterns & Sacred Agni Embers (Three.js).
@@ -21,7 +22,8 @@ export default function ThreeLanternsCanvas() {
 
     const width = Math.min(window.innerWidth, 440);
     const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    // Soft glowing shapes look the same at 1x, and phones draw 2-4x fewer pixels
+    renderer.setPixelRatio(PHONE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -131,6 +133,7 @@ export default function ThreeLanternsCanvas() {
 
     let rafId = 0;
     let clock = 0;
+    let frame = 0;
     // Guests with "Reduce motion" enabled get a still, softly-lit scene (no loop, saves battery)
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const animate = () => {
@@ -140,16 +143,19 @@ export default function ThreeLanternsCanvas() {
       }
       rafId = requestAnimationFrame(animate);
       if (document.hidden) return;
-      clock += 0.016;
+      // Phones: 30 fps is plenty for slow drifting lanterns and halves the work
+      if (PHONE && frame++ % 2) return;
+      clock += PHONE ? 0.032 : 0.016;
 
       const scrollNorm = (window.scrollY || 0) * 0.0007;
       camera.position.y = -Math.sin(scrollNorm) * 0.6;
       camera.rotation.x = Math.sin(clock * 0.2) * 0.015;
 
+      const step = PHONE ? 2 : 1;
       for (const l of lanterns) {
-        l.mesh.position.y += l.speed;
+        l.mesh.position.y += l.speed * step;
         l.mesh.position.x = l.baseX + Math.sin(clock * l.swayFreq + l.phase) * 0.28;
-        l.mesh.rotation.y += 0.006;
+        l.mesh.rotation.y += 0.006 * step;
         if (l.mesh.position.y > 9) {
           l.mesh.position.y = -9;
         }
@@ -157,7 +163,7 @@ export default function ThreeLanternsCanvas() {
 
       const posAttr = emberGeo.getAttribute('position');
       for (let i = 0; i < emberCount; i++) {
-        let y = posAttr.getY(i) + speeds[i];
+        let y = posAttr.getY(i) + speeds[i] * step;
         let x = posAttr.getX(i) + Math.sin(clock + i) * 0.003;
         if (y > 8.5) {
           y = -8.5;

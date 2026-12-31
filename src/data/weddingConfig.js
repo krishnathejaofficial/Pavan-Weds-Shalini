@@ -32,21 +32,21 @@ export const WEDDING_CONFIG = {
   // Optional real recording (nadaswaram / mangala vadyam / temple bell) played when the doors open.
   // e.g. '/assets/music/mangala-vadyam.mp3' (use a recording you have the rights to)
   openingSound: '',
-  heroPhoto: '/assets/photos/p1.jpg',
+  heroPhoto: '/assets/photos/p1.webp',
   images: {
-    royalCrest: '/images/royal-crest.jpg',
-    templeDoors: '/images/temple-golden-doors.jpg',
-    tirumalaTemple: '/images/mandap-palace.jpg', // Replace with /images/tirumala-temple.jpg when generated
-    stationeryBg: '/images/stationery-bg.jpg',
-    patrikaBg: '/images/patrika-traditional-bg.jpg',
-    socialPosterBg: '/images/social-card-royal-bg.jpg',
-    mandapPalace: '/images/mandap-palace.jpg',
-    receptionPalace: '/images/reception-palace.jpg',
-    sacredMandala: '/images/sacred-mandala.jpg',
-    kalashBlessings: '/images/kalash-blessings.jpg',
+    royalCrest: '/images/royal-crest.webp',
+    templeDoors: '/images/temple-golden-doors.webp',
+    tirumalaTemple: '/images/mandap-palace.webp', // Replace with /images/tirumala-temple.jpg when generated
+    stationeryBg: '/images/stationery-bg.webp',
+    patrikaBg: '/images/patrika-traditional-bg.webp',
+    socialPosterBg: '/images/social-card-royal-bg.webp',
+    mandapPalace: '/images/mandap-palace.webp',
+    receptionPalace: '/images/reception-palace.webp',
+    sacredMandala: '/images/sacred-mandala.webp',
+    kalashBlessings: '/images/kalash-blessings.webp',
     floralGarland: '/images/real/garland-bells.webp',
-    templeShrine: '/images/temple-toran.jpg',
-    closingVelvet: '/images/closing-velvet.jpg',
+    templeShrine: '/images/temple-toran.webp',
+    closingVelvet: '/images/closing-velvet.webp',
     // Realistic cut-outs (transparent WebP)
     real: {
       lampLit: '/images/real/lamp-lit.webp',
@@ -62,19 +62,19 @@ export const WEDDING_CONFIG = {
       lampUnlit: '/images/gen/lamp-unlit.webp', // C
       jasmineStrands: '/images/gen/jasmine-strands.webp', // D
       bananaTree: '/images/gen/banana-tree.webp', // E
-      templeElephants: '/images/gen/temple-elephants.jpg', // G
+      templeElephants: '/images/gen/temple-elephants.webp', // G
       purnaKumbham: '/images/gen/purna-kumbham.webp', // H
       silkTexture: '/images/gen/kanchi-silk.jpg', // I
-      jeelakarraBellam: '/images/gen/jeelakarra-bellam.jpg',
+      jeelakarraBellam: '/images/gen/jeelakarra-bellam.webp',
       basikalu: '/images/gen/basikalu.webp',
       uruli: '/images/gen/uruli.webp',
       peacockCorner: '/images/gen/peacock-corner.webp',
       mangalasutram: '/images/gen/mangalasutram.webp',
-      pellipeeta: '/images/gen/pellipeeta.jpg',
+      pellipeeta: '/images/gen/pellipeeta.webp',
       templeBell: '/images/gen/temple-bell.webp',
     },
     // Optional: shown in a Tanjore gem frame above the Patrika once this file exists (see IMAGE_PROMPTS.md)
-    tanjoreKalyanam: '/images/tanjore-kalyanam.jpg',
+    tanjoreKalyanam: '/images/tanjore-kalyanam.webp',
     flowerSprites: [
       '/images/petals/crimson-rose.png',
       '/images/petals/blush-rose.png',
@@ -89,7 +89,7 @@ export const WEDDING_CONFIG = {
       id: 'ha',
       on: false,
       iconName: 'Sun',
-      image: '/images/mandap-palace.jpg',
+      image: '/images/mandap-palace.webp',
       date: '2027-02-24T10:00:00+05:30',
       place: 'Madharapakkam',
       accent: 'from-[#0B1C3D]/55 via-[#07142B]/80 to-[#050D1E]',
@@ -98,7 +98,7 @@ export const WEDDING_CONFIG = {
       id: 'me',
       on: false,
       iconName: 'Flower2',
-      image: '/images/stationery-bg.jpg',
+      image: '/images/stationery-bg.webp',
       date: '2027-02-24T16:00:00+05:30',
       place: 'Madharapakkam',
       accent: 'from-[#0B1C3D]/55 via-[#07142B]/80 to-[#050D1E]',
@@ -107,7 +107,7 @@ export const WEDDING_CONFIG = {
       id: 'sa',
       on: false,
       iconName: 'Music2',
-      image: '/images/reception-palace.jpg',
+      image: '/images/reception-palace.webp',
       date: '2027-02-24T19:00:00+05:30',
       place: 'Madharapakkam',
       accent: 'from-[#0B1C3D]/55 via-[#07142B]/80 to-[#050D1E]',
@@ -116,7 +116,7 @@ export const WEDDING_CONFIG = {
       id: 'rc',
       on: true,
       iconName: 'Sparkles',
-      image: '/images/reception-palace.jpg',
+      image: '/images/reception-palace.webp',
       date: '2027-02-25T18:00:00+05:30',
       place: 'K.V.C Mahal · Madharapakkam',
       accent: 'from-[#0B1C3D]/35 via-[#07142B]/72 to-[#050D1E]',
@@ -125,7 +125,7 @@ export const WEDDING_CONFIG = {
       id: 'ph',
       on: true,
       iconName: 'Flame',
-      image: '/images/mandap-palace.jpg',
+      image: '/images/mandap-palace.webp',
       date: '2027-02-26T03:00:00+05:30',
       place: 'K.V.C Mahal · Madharapakkam',
       accent: 'from-[#0B1C3D]/35 via-[#07142B]/72 to-[#050D1E]',
@@ -172,12 +172,12 @@ export const WEDDING_CONFIG = {
   ],
   // Story gallery: p1–p7 (p8 removed; shuffled automatically on each visit)
   photos: [
-    { src: '/assets/photos/p1.jpg', pos: '42% 35%', orientation: 'landscape', captionIdx: 0 },
-    { src: '/assets/photos/p2.jpg', pos: '50% 25%', orientation: 'portrait', captionIdx: 1 },
-    { src: '/assets/photos/p3.jpg', pos: '50% 20%', orientation: 'portrait', captionIdx: 2 },
-    { src: '/assets/photos/p4.jpg', pos: '52% 35%', orientation: 'landscape', captionIdx: 3 },
-    { src: '/assets/photos/p5.jpg', pos: '50% 30%', orientation: 'portrait', captionIdx: 4 },
-    { src: '/assets/photos/p6.jpg', pos: '52% 35%', orientation: 'landscape', captionIdx: 5 },
-    { src: '/assets/photos/p7.jpg', pos: '50% 35%', orientation: 'portrait', captionIdx: 6 },
+    { src: '/assets/photos/p1.webp', pos: '42% 35%', orientation: 'landscape', captionIdx: 0 },
+    { src: '/assets/photos/p2.webp', pos: '50% 25%', orientation: 'portrait', captionIdx: 1 },
+    { src: '/assets/photos/p3.webp', pos: '50% 20%', orientation: 'portrait', captionIdx: 2 },
+    { src: '/assets/photos/p4.webp', pos: '52% 35%', orientation: 'landscape', captionIdx: 3 },
+    { src: '/assets/photos/p5.webp', pos: '50% 30%', orientation: 'portrait', captionIdx: 4 },
+    { src: '/assets/photos/p6.webp', pos: '52% 35%', orientation: 'landscape', captionIdx: 5 },
+    { src: '/assets/photos/p7.webp', pos: '50% 35%', orientation: 'portrait', captionIdx: 6 },
   ],
 };

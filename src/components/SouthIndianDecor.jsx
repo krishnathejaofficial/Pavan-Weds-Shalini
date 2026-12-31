@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { assetExists } from '../utils/assetExists';
 
 /**
  * Traditional line-pattern ornaments, drawn as SVG. Real-life versions of these
@@ -210,9 +211,12 @@ export function KalamkariBackdrop({ className = '', opacity = 0.15 }) {
 
 /** Renders only when the artwork image exists, so it's safe to ship before the art is generated. */
 export function TanjoreFrame({ src, alt = '', caption, className = '' }) {
-  const [ok, setOk] = useState(false);
+  // Known from the build-time file list, so the art is not downloaded twice just to check
+  const known = assetExists(src);
+  const [probed, setOk] = useState(false);
+  const ok = known === null ? probed : known;
   useEffect(() => {
-    if (!src) return undefined;
+    if (!src || known !== null) return undefined;
     let alive = true;
     const img = new Image();
     img.onload = () => alive && setOk(true);
@@ -221,7 +225,7 @@ export function TanjoreFrame({ src, alt = '', caption, className = '' }) {
     return () => {
       alive = false;
     };
-  }, [src]);
+  }, [src, known]);
 
   if (!src || !ok) return null;
 
@@ -247,7 +251,7 @@ export function TanjoreFrame({ src, alt = '', caption, className = '' }) {
     >
       <div className="relative rounded-t-[150px] rounded-b-2xl bg-gradient-to-br from-[#FFF1BF] via-[#C8962F] to-[#7A5418] p-[7px] shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
         <div className="rounded-t-[143px] rounded-b-xl bg-gradient-to-br from-[#7A5418] via-[#F3D27A] to-[#7A5418] p-[3px]">
-          <img src={src} alt={alt} className="aspect-[4/5] w-full rounded-t-[140px] rounded-b-lg object-cover" />
+          <img loading="lazy" decoding="async" src={src} alt={alt} className="aspect-[4/5] w-full rounded-t-[140px] rounded-b-lg object-cover" />
         </div>
         {gems.map((c, i) => (
           <span

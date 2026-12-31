@@ -129,13 +129,12 @@ export default function HeroSection({ t, side = 'both', unveiled, onToast, onAct
           <Tilt3DCard maxTilt={7} className="rounded-t-[165px] rounded-b-3xl">
             <div className="relative overflow-hidden rounded-t-[165px] rounded-b-3xl border-2 border-[#D4AF5A]/80 bg-theme-deep p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.72)]">
               <div className="relative aspect-[5/4] overflow-hidden rounded-t-[156px] rounded-b-2xl border border-[#D4AF5A]/35">
-                <motion.img
+                <img
                   src={WEDDING_CONFIG.heroPhoto}
                   alt="Pavan Krishna & Shalini"
-                  initial={{ scale: 1.06 }}
-                  animate={unveiled ? { scale: [1.0, 1.07, 1.0] } : {}}
-                  transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-full w-full object-cover object-[48%_22%]"
+                  fetchpriority="high"
+                  decoding="async"
+                  className={`h-full w-full object-cover object-[48%_22%] ${unveiled ? 'fx-breathe-16' : 'scale-[1.06]'}`}
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-theme-outer/75 via-transparent to-transparent" />
               </div>

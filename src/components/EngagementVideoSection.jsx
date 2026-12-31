@@ -6,10 +6,10 @@ import { SectionHeader } from './RoyalOrnament';
 import { GopuramCrown, TemplePillarCorners } from './TempleFrames';
 
 const TRAILER_FRAMES = [
-  { src: '/assets/photos/p4.jpg', pos: '50% 35%' },
-  { src: '/assets/photos/p1.jpg', pos: '45% 32%' },
-  { src: '/assets/photos/p5.jpg', pos: '50% 25%' },
-  { src: '/assets/photos/p6.jpg', pos: '50% 30%' },
+  { src: '/assets/photos/p4.webp', pos: '50% 35%' },
+  { src: '/assets/photos/p1.webp', pos: '45% 32%' },
+  { src: '/assets/photos/p5.webp', pos: '50% 25%' },
+  { src: '/assets/photos/p6.webp', pos: '50% 30%' },
 ];
 
 export default function EngagementVideoSection({ t, onPlayVideo }) {
@@ -78,7 +78,7 @@ export default function EngagementVideoSection({ t, onPlayVideo }) {
             >
               {/* Live Crossfading Ken Burns Video Trailer Loop */}
               <AnimatePresence mode="sync">
-                <motion.img
+                <motion.img loading="lazy" decoding="async"
                   key={TRAILER_FRAMES[frameIdx].src}
                   src={TRAILER_FRAMES[frameIdx].src}
                   alt="Pavan & Shalini Engagement Film"
